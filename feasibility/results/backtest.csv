@@ -1,0 +1,11 @@
+horizon_nights,model,alert_threshold,Brier,hit_rate,false_alarm_ratio,CSI,n_nights,n_fog_nights
+1,Persistence (same as last night),0.5,0.137,0.617,0.383,0.446,600,107
+1,Climatology (usual for the week),0.25,0.11,0.701,0.534,0.389,600,107
+1,Weather model visibility,0.5,0.14,0.477,0.354,0.378,600,107
+1,LightGBM (observations only),0.35,0.083,0.72,0.342,0.524,600,107
+1,LightGBM + weather forecast,0.1,0.077,0.832,0.403,0.533,600,107
+2,Persistence (same as last night),0.5,0.173,0.514,0.486,0.346,600,107
+2,Climatology (usual for the week),0.25,0.11,0.701,0.534,0.389,600,107
+2,Weather model visibility,0.5,0.14,0.477,0.354,0.378,600,107
+2,LightGBM (observations only),0.3,0.108,0.598,0.453,0.4,600,107
+2,LightGBM + weather forecast,0.1,0.094,0.869,0.443,0.514,600,107

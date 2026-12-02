@@ -1,0 +1,26 @@
+station,city,season,nights_with_data,fog nights (<200 m),dense fog nights (<200 m)
+OPLA,Lahore,2022-23,120,19,19
+OPLA,Lahore,2023-24,121,20,20
+OPLA,Lahore,2024-25,120,25,25
+OPLA,Lahore,2025-26,120,19,19
+OPLA,Lahore,2026-27 so far,20,0,0
+OPIS,Islamabad,2022-23,120,2,2
+OPIS,Islamabad,2023-24,120,15,15
+OPIS,Islamabad,2024-25,118,0,0
+OPIS,Islamabad,2025-26,120,5,5
+OPIS,Islamabad,2026-27 so far,20,0,0
+OPFA,Faisalabad,2022-23,119,20,20
+OPFA,Faisalabad,2023-24,116,24,24
+OPFA,Faisalabad,2024-25,115,22,22
+OPFA,Faisalabad,2025-26,120,20,20
+OPFA,Faisalabad,2026-27 so far,20,0,0
+OPMT,Multan,2022-23,120,15,15
+OPMT,Multan,2023-24,121,25,25
+OPMT,Multan,2024-25,120,25,25
+OPMT,Multan,2025-26,120,18,18
+OPMT,Multan,2026-27 so far,20,0,0
+OPST,Sialkot,2022-23,120,33,33
+OPST,Sialkot,2023-24,121,47,47
+OPST,Sialkot,2024-25,120,25,25
+OPST,Sialkot,2025-26,120,45,45
+OPST,Sialkot,2026-27 so far,20,0,0

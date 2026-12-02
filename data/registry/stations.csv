@@ -1,0 +1,7 @@
+station,city,lat,lon,corridors,active,note
+OPLA,Lahore,31.5216,74.4036,M-2;M-3;M-11,true,Allama Iqbal International
+OPIS,Islamabad,33.5491,72.8256,M-2,true,Islamabad International
+OPFA,Faisalabad,31.3650,72.9948,M-3;M-4,true,Night gaps before 2025-26
+OPMT,Multan,30.2032,71.4191,M-4;M-5,true,Multan International
+OPST,Sialkot,32.5000,74.5333,M-11,true,Sialkot International
+OPSR,Sargodha,32.0486,72.6650,M-2,false,Military base; coordinates approximate; enable if the archive has data
