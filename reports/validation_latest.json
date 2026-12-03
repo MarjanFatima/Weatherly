@@ -1,0 +1,1482 @@
+{
+  "run_at": "2026-12-03T20:42:45.607976+00:00",
+  "status": "warn",
+  "data_fingerprint": "7a5483dc7107",
+  "stations": [
+    "OPLA",
+    "OPIS",
+    "OPFA",
+    "OPMT",
+    "OPST"
+  ],
+  "as_of": "now",
+  "hourly_rule": "min",
+  "outputs": {
+    "metar_hourly.csv": "177,083 rows",
+    "night_coverage.csv": "7,630 airport-nights, 7,585 labelable",
+    "forecast_hourly.csv": "181,440 rows"
+  },
+  "counts": {
+    "pass": 174,
+    "warn": 8,
+    "fail": 0
+  },
+  "results": [
+    {
+      "rule": "schema_raw_metar",
+      "scope": "OPLA",
+      "severity": "critical",
+      "status": "pass",
+      "count": 0,
+      "detail": "structure as agreed"
+    },
+    {
+      "rule": "duplicate_reports",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "repeated timestamps removed"
+    },
+    {
+      "rule": "unparseable_timestamps",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "rows dropped"
+    },
+    {
+      "rule": "range_visibility_m",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-20000; set to missing"
+    },
+    {
+      "rule": "range_temp_c",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_dewpoint_c",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_rh",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_wind_kt",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "warn",
+      "count": 3,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "dewpoint_above_temperature",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "physically impossible; dew point and humidity set to missing"
+    },
+    {
+      "rule": "missing_visibility",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 4,
+      "detail": "0.01% of reports"
+    },
+    {
+      "rule": "visibility_jump",
+      "scope": "OPLA",
+      "severity": "info",
+      "status": "pass",
+      "count": 11,
+      "detail": "change > 5000 m within an hour; flagged, kept"
+    },
+    {
+      "rule": "stuck_low_visibility",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "24+ identical reports below 1000 m with no fog code; 179 more accepted as persistent fog (FG/BR reported)"
+    },
+    {
+      "rule": "reporting_interval_change",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "2022-23: 30 min, 2023-24: 30 min, 2024-25: 30 min, 2025-26: 30 min, 2026-27: 30 min"
+    },
+    {
+      "rule": "thin_nights",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)"
+    },
+    {
+      "rule": "peak_fog_hours_missing",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 1,
+      "detail": "0.1% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there"
+    },
+    {
+      "rule": "recent_coverage",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 99,
+      "detail": "99% of hours reported in the 7 days to 2026-12-04 01:42"
+    },
+    {
+      "rule": "range_fc_temp_c",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_fc_rh",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_dewpoint_c",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_fc_wind_kmh",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-200; set to missing"
+    },
+    {
+      "rule": "range_fc_cloud_pct",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_visibility_m",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100000; set to missing"
+    },
+    {
+      "rule": "range_pm25",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-1500; set to missing"
+    },
+    {
+      "rule": "forecast_dewpoint_above_temperature",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "set to missing"
+    },
+    {
+      "rule": "forecast_missing_hours",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "hours missing between 2022-10-01 and 2026-11-20"
+    },
+    {
+      "rule": "forecast_nulls_fc_temp_c",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_rh",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_dewpoint_c",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_wind_kmh",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_cloud_pct",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_visibility_m",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_pm25",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "live_forecast_horizon",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 70,
+      "detail": "70 future hours in the latest issue (need 48 for tonight and tomorrow night)"
+    },
+    {
+      "rule": "schema_raw_metar",
+      "scope": "OPIS",
+      "severity": "critical",
+      "status": "pass",
+      "count": 0,
+      "detail": "structure as agreed"
+    },
+    {
+      "rule": "duplicate_reports",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "repeated timestamps removed"
+    },
+    {
+      "rule": "unparseable_timestamps",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "rows dropped"
+    },
+    {
+      "rule": "range_visibility_m",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-20000; set to missing"
+    },
+    {
+      "rule": "range_temp_c",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_dewpoint_c",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_rh",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_wind_kt",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "warn",
+      "count": 3,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "dewpoint_above_temperature",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "physically impossible; dew point and humidity set to missing"
+    },
+    {
+      "rule": "missing_visibility",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 102,
+      "detail": "0.14% of reports"
+    },
+    {
+      "rule": "visibility_jump",
+      "scope": "OPIS",
+      "severity": "info",
+      "status": "pass",
+      "count": 4,
+      "detail": "change > 5000 m within an hour; flagged, kept"
+    },
+    {
+      "rule": "stuck_low_visibility",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "24+ identical reports below 1000 m with no fog code; 108 more accepted as persistent fog (FG/BR reported)"
+    },
+    {
+      "rule": "reporting_interval_change",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "2022-23: 30 min, 2023-24: 30 min, 2024-25: 30 min, 2025-26: 30 min, 2026-27: 30 min"
+    },
+    {
+      "rule": "thin_nights",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 3,
+      "detail": "0.4% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)"
+    },
+    {
+      "rule": "peak_fog_hours_missing",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 4,
+      "detail": "0.5% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there"
+    },
+    {
+      "rule": "recent_coverage",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 100,
+      "detail": "100% of hours reported in the 7 days to 2026-12-04 01:42"
+    },
+    {
+      "rule": "range_fc_temp_c",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_fc_rh",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_dewpoint_c",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_fc_wind_kmh",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-200; set to missing"
+    },
+    {
+      "rule": "range_fc_cloud_pct",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_visibility_m",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100000; set to missing"
+    },
+    {
+      "rule": "range_pm25",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-1500; set to missing"
+    },
+    {
+      "rule": "forecast_dewpoint_above_temperature",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "set to missing"
+    },
+    {
+      "rule": "forecast_missing_hours",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "hours missing between 2022-10-01 and 2026-11-20"
+    },
+    {
+      "rule": "forecast_nulls_fc_temp_c",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_rh",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_dewpoint_c",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_wind_kmh",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_cloud_pct",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_visibility_m",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_pm25",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "live_forecast_horizon",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 70,
+      "detail": "70 future hours in the latest issue (need 48 for tonight and tomorrow night)"
+    },
+    {
+      "rule": "schema_raw_metar",
+      "scope": "OPFA",
+      "severity": "critical",
+      "status": "pass",
+      "count": 0,
+      "detail": "structure as agreed"
+    },
+    {
+      "rule": "duplicate_reports",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "repeated timestamps removed"
+    },
+    {
+      "rule": "unparseable_timestamps",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "rows dropped"
+    },
+    {
+      "rule": "range_visibility_m",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-20000; set to missing"
+    },
+    {
+      "rule": "range_temp_c",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_dewpoint_c",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_rh",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_wind_kt",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "dewpoint_above_temperature",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "warn",
+      "count": 1,
+      "detail": "physically impossible; dew point and humidity set to missing"
+    },
+    {
+      "rule": "missing_visibility",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 37,
+      "detail": "0.09% of reports"
+    },
+    {
+      "rule": "visibility_jump",
+      "scope": "OPFA",
+      "severity": "info",
+      "status": "pass",
+      "count": 5,
+      "detail": "change > 5000 m within an hour; flagged, kept"
+    },
+    {
+      "rule": "stuck_low_visibility",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "24+ identical reports below 1000 m with no fog code; 0 more accepted as persistent fog (FG/BR reported)"
+    },
+    {
+      "rule": "reporting_interval_change",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "warn",
+      "count": 1,
+      "detail": "2022-23: 60 min, 2023-24: 60 min, 2024-25: 60 min, 2025-26: 30 min, 2026-27: 30 min; frequency changed, so fog counts are not fully comparable across seasons"
+    },
+    {
+      "rule": "thin_nights",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 15,
+      "detail": "1.9% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)"
+    },
+    {
+      "rule": "peak_fog_hours_missing",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "warn",
+      "count": 318,
+      "detail": "40.9% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there"
+    },
+    {
+      "rule": "recent_coverage",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 100,
+      "detail": "100% of hours reported in the 7 days to 2026-12-04 01:42"
+    },
+    {
+      "rule": "range_fc_temp_c",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_fc_rh",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_dewpoint_c",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_fc_wind_kmh",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-200; set to missing"
+    },
+    {
+      "rule": "range_fc_cloud_pct",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_visibility_m",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100000; set to missing"
+    },
+    {
+      "rule": "range_pm25",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-1500; set to missing"
+    },
+    {
+      "rule": "forecast_dewpoint_above_temperature",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "set to missing"
+    },
+    {
+      "rule": "forecast_missing_hours",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "hours missing between 2022-10-01 and 2026-11-20"
+    },
+    {
+      "rule": "forecast_nulls_fc_temp_c",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_rh",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_dewpoint_c",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_wind_kmh",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_cloud_pct",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_visibility_m",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_pm25",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "live_forecast_horizon",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 70,
+      "detail": "70 future hours in the latest issue (need 48 for tonight and tomorrow night)"
+    },
+    {
+      "rule": "schema_raw_metar",
+      "scope": "OPMT",
+      "severity": "critical",
+      "status": "pass",
+      "count": 0,
+      "detail": "structure as agreed"
+    },
+    {
+      "rule": "duplicate_reports",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "repeated timestamps removed"
+    },
+    {
+      "rule": "unparseable_timestamps",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "rows dropped"
+    },
+    {
+      "rule": "range_visibility_m",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-20000; set to missing"
+    },
+    {
+      "rule": "range_temp_c",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_dewpoint_c",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_rh",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_wind_kt",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "warn",
+      "count": 1,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "dewpoint_above_temperature",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "physically impossible; dew point and humidity set to missing"
+    },
+    {
+      "rule": "missing_visibility",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 26,
+      "detail": "0.04% of reports"
+    },
+    {
+      "rule": "visibility_jump",
+      "scope": "OPMT",
+      "severity": "info",
+      "status": "pass",
+      "count": 4,
+      "detail": "change > 5000 m within an hour; flagged, kept"
+    },
+    {
+      "rule": "stuck_low_visibility",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "24+ identical reports below 1000 m with no fog code; 31 more accepted as persistent fog (FG/BR reported)"
+    },
+    {
+      "rule": "reporting_interval_change",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "2022-23: 30 min, 2023-24: 30 min, 2024-25: 30 min, 2025-26: 30 min, 2026-27: 30 min"
+    },
+    {
+      "rule": "thin_nights",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)"
+    },
+    {
+      "rule": "peak_fog_hours_missing",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 9,
+      "detail": "1.1% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there"
+    },
+    {
+      "rule": "recent_coverage",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 100,
+      "detail": "100% of hours reported in the 7 days to 2026-12-04 01:42"
+    },
+    {
+      "rule": "range_fc_temp_c",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_fc_rh",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_dewpoint_c",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_fc_wind_kmh",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-200; set to missing"
+    },
+    {
+      "rule": "range_fc_cloud_pct",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_visibility_m",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100000; set to missing"
+    },
+    {
+      "rule": "range_pm25",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-1500; set to missing"
+    },
+    {
+      "rule": "forecast_dewpoint_above_temperature",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "set to missing"
+    },
+    {
+      "rule": "forecast_missing_hours",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "hours missing between 2022-10-01 and 2026-11-20"
+    },
+    {
+      "rule": "forecast_nulls_fc_temp_c",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_rh",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_dewpoint_c",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_wind_kmh",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_cloud_pct",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_visibility_m",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_pm25",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "live_forecast_horizon",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 70,
+      "detail": "70 future hours in the latest issue (need 48 for tonight and tomorrow night)"
+    },
+    {
+      "rule": "schema_raw_metar",
+      "scope": "OPST",
+      "severity": "critical",
+      "status": "pass",
+      "count": 0,
+      "detail": "structure as agreed"
+    },
+    {
+      "rule": "duplicate_reports",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "repeated timestamps removed"
+    },
+    {
+      "rule": "unparseable_timestamps",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "rows dropped"
+    },
+    {
+      "rule": "range_visibility_m",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-20000; set to missing"
+    },
+    {
+      "rule": "range_temp_c",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_dewpoint_c",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_rh",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_wind_kt",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "warn",
+      "count": 1,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "dewpoint_above_temperature",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "physically impossible; dew point and humidity set to missing"
+    },
+    {
+      "rule": "missing_visibility",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 14,
+      "detail": "0.03% of reports"
+    },
+    {
+      "rule": "visibility_jump",
+      "scope": "OPST",
+      "severity": "info",
+      "status": "pass",
+      "count": 1,
+      "detail": "change > 5000 m within an hour; flagged, kept"
+    },
+    {
+      "rule": "stuck_low_visibility",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "24+ identical reports below 1000 m with no fog code; 220 more accepted as persistent fog (FG/BR reported)"
+    },
+    {
+      "rule": "reporting_interval_change",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "warn",
+      "count": 1,
+      "detail": "2022-23: 60 min, 2023-24: 60 min, 2024-25: 60 min, 2025-26: 30 min, 2026-27: 30 min; frequency changed, so fog counts are not fully comparable across seasons"
+    },
+    {
+      "rule": "thin_nights",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)"
+    },
+    {
+      "rule": "peak_fog_hours_missing",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 3,
+      "detail": "0.4% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there"
+    },
+    {
+      "rule": "recent_coverage",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 100,
+      "detail": "100% of hours reported in the 7 days to 2026-12-04 01:42"
+    },
+    {
+      "rule": "range_fc_temp_c",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -15-55; set to missing"
+    },
+    {
+      "rule": "range_fc_rh",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_dewpoint_c",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside -40-40; set to missing"
+    },
+    {
+      "rule": "range_fc_wind_kmh",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-200; set to missing"
+    },
+    {
+      "rule": "range_fc_cloud_pct",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100; set to missing"
+    },
+    {
+      "rule": "range_fc_visibility_m",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-100000; set to missing"
+    },
+    {
+      "rule": "range_pm25",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "outside 0-1500; set to missing"
+    },
+    {
+      "rule": "forecast_dewpoint_above_temperature",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "set to missing"
+    },
+    {
+      "rule": "forecast_missing_hours",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "hours missing between 2022-10-01 and 2026-11-20"
+    },
+    {
+      "rule": "forecast_nulls_fc_temp_c",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_rh",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_dewpoint_c",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_wind_kmh",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_cloud_pct",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_fc_visibility_m",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "forecast_nulls_pm25",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "0.0% missing"
+    },
+    {
+      "rule": "live_forecast_horizon",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 70,
+      "detail": "70 future hours in the latest issue (need 48 for tonight and tomorrow night)"
+    },
+    {
+      "rule": "fresh_cams",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_cams",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_cams",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_cams",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_cams",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_forecast",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_forecast",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_forecast",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_forecast",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_forecast",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_metar",
+      "scope": "OPFA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_metar",
+      "scope": "OPIS",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_metar",
+      "scope": "OPLA",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_metar",
+      "scope": "OPMT",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "fresh_metar",
+      "scope": "OPST",
+      "severity": "warning",
+      "status": "pass",
+      "count": 0,
+      "detail": "last success 0.0 h ago"
+    },
+    {
+      "rule": "schema_hourly_contract",
+      "scope": "all",
+      "severity": "critical",
+      "status": "pass",
+      "count": 0,
+      "detail": "structure as agreed"
+    },
+    {
+      "rule": "schema_forecast_contract",
+      "scope": "all",
+      "severity": "critical",
+      "status": "pass",
+      "count": 0,
+      "detail": "structure as agreed"
+    }
+  ]
+}

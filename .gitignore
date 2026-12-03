@@ -7,6 +7,7 @@ __pycache__/
 data/raw/
 data/validated/
 data/state/
+data/features/
 # keep only the latest validation report in Git
 reports/validation_2*.json
 reports/validation_2*.md
