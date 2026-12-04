@@ -12,12 +12,13 @@ It learns from hourly visibility reports at five airports (Lahore, Islamabad, Fa
 
 | Done | Still to do |
 |---|---|
-| ✅ Feasibility tested: the data exists, is clean, and a first model beats simple baselines | Module 4: motorway corridor risk and route advice |
-| ✅ **Module 1 built:** data download, validation, scheduling | Module 5: API and replay engine |
-| ✅ **Module 2 built:** labels, nightly datasets for tonight and tomorrow, leakage tests | Module 6: dispatcher dashboard |
+| ✅ Feasibility tested: the data exists, is clean, and a first model beats simple baselines | Module 6: dispatcher dashboard |
+| ✅ **Module 1 built:** data download, validation, scheduling | Docker image for the API |
+| ✅ **Module 2 built:** labels, nightly datasets for tonight and tomorrow, leakage tests | |
 | ✅ **Data versioned with DVC** (`data-v1`), stored in Amazon S3 | Shared MLflow server, promotion gate |
 | ✅ **Module 3 built:** 5 experiments per horizon, tuned and calibrated, logged and registered in MLflow | CI/CD deployment, AWS server, monitoring, feedback loop |
-| ✅ **Model evaluation:** PKR cost replay of the test winter and acceptance criteria (the promotion gate). 32 tests in total | |
+| ✅ **Model evaluation:** PKR cost replay of the test winter and acceptance criteria (the promotion gate) | |
+| ✅ **Modules 4–5 built:** advice per motorway section in PKR with reasons, served by a FastAPI service (38 tests in total) | |
 
 ### Key findings so far
 - **Data:** 4 years (Oct 2022 – Nov 2026) for 5 airports. Under 0.2% of values missing, and no gaps at all in the weather and smog data.
@@ -54,7 +55,7 @@ Full guide: [docs/data_versioning.md](docs/data_versioning.md).
 ```bash
 python -m pytest -q
 ```
-Expect `32 passed`.
+Expect `38 passed`.
 
 **4. Rebuild or update the data** (optional)
 ```bash
@@ -63,7 +64,12 @@ python -m pipelines.ingest incremental     # download the newest reports (then: 
 ```
 `data-v1` gives `train 2590 rows (323 fog), test 599 rows (107 fog)` in `data/features/manifest.json`.
 
-**5. See the models in MLflow**
+**5. Start the API**
+```bash
+uvicorn backend.main:app --reload --port 8010         # open http://127.0.0.1:8010
+```
+
+**6. See the models in MLflow**
 ```bash
 mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:5000
 ```
@@ -74,19 +80,21 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:50
 
 | Folder | What it is |
 |---|---|
-| `docs/` | The implementation plan, the Module 1–3 guides and the data versioning guide |
+| `docs/` | The implementation plan, the Module 1–5 guides and the data versioning guide |
 | `ml/ingestion/` | Downloads airport reports, weather forecasts and CAMS smog data |
 | `ml/validation/` | Data-quality checks (Pandera) and the validation report |
 | `ml/features/` | Fog labels and the feature builder shared by training and live forecasts |
 | `ml/models/`, `ml/evaluation/` | The five fog experiments, calibration, and scores |
+| `ml/advice/` | Motorway risk, PKR advice, messages and reasons (Module 4) |
+| `backend/` | The SmogReady API (FastAPI, Module 5) |
 | `pipelines/` | Commands you run: `ingest`, `validate`, `import_snapshot`, `build_features`, `train`, `evaluate`, `flows` (scheduling) |
-| `data/registry/` | The list of airports and the motorways they cover |
+| `data/registry/` | The airports (`stations.csv`) and motorway sections (`corridors.yaml`) |
 | `dvc.yaml`, `params.yaml` | The DVC pipeline (validate → features → train → evaluate) and its settings, incl. PKR costs |
 | `tests/` | Automated tests; they also run on GitHub on every push |
 | `feasibility/` | The prototype script and its results (reference only) |
 | `reports/` | Model results (`model_report.md`) and the evaluation with PKR costs and acceptance criteria (`model_evaluation.md`) |
 
-**The API (Module 5) loads** the MLflow model `smogready-fog-h1@champion` (tonight) and `smogready-fog-h2@champion` (tomorrow night). See [docs/module3_models.md](docs/module3_models.md).
+**The dashboard (Module 6) reads** the API: `/forecast/corridors` for the advice board and `/scorecard` for savings. See [docs/module4_5_api.md](docs/module4_5_api.md).
 
 ---
 
@@ -97,7 +105,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:50
 | 1. Data | Module 1 and DVC (built). Next: Sargodha station, replay data |
 | 2. ML | Modules 2–3 and evaluation (built). Next: help with MLflow logging and the promotion gate in CI |
 | 3. MLOps | MLflow, CI/CD, promotion gate, feedback loop, rollback |
-| 4. Backend | Module 4–5: corridor risk, route advice, FastAPI, replay engine |
+| 4. Backend | Modules 4–5 (built). Next: confirm alternative roads, Dockerfile, help with the dashboard |
 | 5. Deployment | Module 6: dashboard; Docker, AWS, Prometheus/Grafana |
 
 Day-by-day tasks are in section 6 of the [plan](docs/implementation_plan.md).
