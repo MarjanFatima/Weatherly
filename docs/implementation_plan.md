@@ -141,7 +141,9 @@ Train one model per horizon on all airports together, with the airport as a feat
 
 **Deliverable:** a versioned fog model that beats all three baselines.
 
-### Module 4 — Corridor risk and route advice
+### Module 4 — Corridor risk and route advice ✅ built (see `docs/module4_5_api.md`)
+
+*As built:* one PKR cost rule for every customer (hold when fog chance > 29%) instead of per-customer thresholds; two options, send or hold/reroute via a named alternative road; reasons from the selected model's per-forecast contributions; messages in English with a `language` option for Urdu later.
 
 **Main product layer.** This turns airport forecasts into decisions a dispatcher can use.
 
@@ -158,7 +160,7 @@ Train one model per horizon on all airports together, with the airport as a feat
 
 **Deliverable:** per-corridor fog probability with confidence, advice and an explanation.
 
-### Module 5 — Serving API and replay engine
+### Module 5 — Serving API and replay engine ✅ API built (see `docs/module4_5_api.md`); replay of any past date via `data_source: archive`; full replay with retraining comes with the feedback loop
 
 **Must implement**
 
@@ -341,9 +343,9 @@ Folders that exist today are marked ✅; the rest are added as each module is bu
 ```text
 Weatherly/
 ├── README.md                 ✅
-├── docs/                     ✅ implementation plan, Module 1–3 guides, data versioning
+├── docs/                     ✅ implementation plan, Module 1–5 guides, data versioning
 ├── feasibility/              ✅ prototype script and results
-├── data/registry/            ✅ stations.csv (later: corridors.yaml, routes.csv)
+├── data/registry/            ✅ stations.csv, corridors.yaml
 ├── ml/
 │   ├── ingestion/            ✅ METAR, Open-Meteo, CAMS clients
 │   ├── validation/           ✅ Pandera schemas, rules, report
@@ -352,10 +354,11 @@ Weatherly/
 │   └── evaluation/           ✅ Brier, skill score, CSI, reliability
 ├── pipelines/                ✅ ingest, validate, import_snapshot, flows, build_features, train, evaluate
 │                                (later: evaluate, score_nightly, detect_drift, promote, replay)
-├── backend/                  FastAPI: main.py, routes/, services/, schemas/
+├── backend/                  ✅ FastAPI: main.py, service.py, schemas.py
+├── ml/advice/                ✅ corridor risk, PKR advice, messages, reasons
 ├── frontend/                 Streamlit: app.py, pages/, components/
 ├── monitoring/               prometheus.yml, grafana/
-├── tests/                    ✅ ingestion, validation, features incl. leakage, models (later: API)
+├── tests/                    ✅ ingestion, validation, features incl. leakage, models, business, API
 ├── .github/workflows/        ✅ tests on every push
 ├── dvc.yaml, params.yaml     ✅ pipeline: validate → features → train → evaluate (gate)
 ├── Dockerfile, docker-compose.yml
@@ -433,8 +436,8 @@ These are future extensions. The system makes no claim about conditions between 
 - [x] Night dataset and shared feature builder with leakage test
 - [x] Five fog-forecasting experiments per horizon
 - [ ] Calibrated probabilities and customer alert thresholds *(calibration and default threshold done; customer thresholds in Module 4)*
-- [ ] Route advice and forecast explanations
-- [ ] FastAPI service and replay engine
+- [x] Route advice and forecast explanations
+- [ ] FastAPI service and replay engine *(API done; replay with retraining in the feedback loop)*
 - [ ] Streamlit dashboard: corridor board, route planner, scorecard, settings
 
 ### MLOps infrastructure
@@ -456,7 +459,7 @@ These are future extensions. The system makes no claim about conditions between 
 - [ ] Technical architecture diagram
 - [x] Data feasibility report (visibility)
 - [ ] Notes from fleet-operator interviews
-- [ ] API documentation
+- [x] API documentation *(docs/module4_5_api.md and the interactive /docs page)*
 - [x] Model evaluation report *(reports/model_evaluation.md: PKR cost replay, confidence ranges, calibration, acceptance criteria)*
 - [ ] MLOps lifecycle documentation
 - [ ] Deployment instructions

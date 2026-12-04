@@ -1,0 +1,52 @@
+# Motorway sections SmogReady advises on. A section's fog chance = the highest of its airports'
+# (a motorway closes if fog hits any part of it).
+#
+# confidence: how well the airports cover the section
+#   high    short section with an airport at each end
+#   medium  airports at the ends, but long stretches between them
+#   low     much of the section is far (100+ km) from any airport
+# alternative: the usual fallback road. Motorways close in dense fog; these roads usually stay open, but slower.
+# Alternative roads are best-known options; confirm with the team / operators before the demo.
+corridors:
+  - id: M2-LHR
+    name: M-2 Lahore–Kot Momin
+    motorway: M-2
+    airports: [OPLA]
+    length_km: 160
+    confidence: medium
+    alternative: N-5 GT Road through Gujranwala
+  - id: M2-ISB
+    name: M-2 Kot Momin–Islamabad
+    motorway: M-2
+    airports: [OPIS]
+    length_km: 205
+    confidence: low
+    alternative: N-5 GT Road through Jhelum
+  - id: M3
+    name: M-3 Lahore–Faisalabad
+    motorway: M-3
+    airports: [OPLA, OPFA]
+    length_km: 150
+    confidence: medium
+    alternative: Lahore–Jaranwala–Faisalabad road
+  - id: M4
+    name: M-4 Faisalabad–Multan
+    motorway: M-4
+    airports: [OPFA, OPMT]
+    length_km: 240
+    confidence: medium
+    alternative: Faisalabad–Toba Tek Singh–Multan road
+  - id: M5
+    name: M-5 Multan–Sukkur
+    motorway: M-5
+    airports: [OPMT]
+    length_km: 390
+    confidence: low
+    alternative: N-5 through Bahawalpur
+  - id: M11
+    name: M-11 Lahore–Sialkot
+    motorway: M-11
+    airports: [OPLA, OPST]
+    length_km: 90
+    confidence: high
+    alternative: Lahore–Gujranwala–Sialkot road
