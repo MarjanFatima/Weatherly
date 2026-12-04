@@ -110,14 +110,14 @@ Each hourly record contains:
 
 **Deliverable:** a scheduled, versioned and validated data pipeline.
 
-### Module 2 — Night dataset and feature builder
+### Module 2 — Night dataset and feature builder ✅ built (see `docs/module2_features.md`)
 
 **Must implement**
 
-- One row per airport per night (8pm to 9am). Target: 1 if visibility fell below 200 m at any point that night.
+- One row per airport per night (8pm to 9am). Target: 1 if visibility fell to 200 m or less at any point that night. "No fog" nights missing 2+ of the peak fog hours (2am–6am) are marked uncertain and left out of training.
 - One feature function shared by training and serving, issued at 3pm for tonight (horizon 1) and tomorrow night (horizon 2):
   - Recent nights: last night's lowest visibility, fog nights in the last 3 nights, lowest visibility in the last 7 nights
-  - Conditions at 3pm: temperature, dew-point depression, humidity, wind, visibility
+  - Conditions at 3pm (the 2pm hourly observation, the latest complete hour): temperature, dew-point depression, humidity, wind, visibility
   - Weather **forecasts** for the night: temperature, humidity, dew-point depression, wind, cloud cover, forecast visibility
   - Smog: CAMS PM2.5 for the night
   - Calendar: day of year; station
@@ -341,24 +341,25 @@ Folders that exist today are marked ✅; the rest are added as each module is bu
 ```text
 Weatherly/
 ├── README.md                 ✅
-├── docs/                     ✅ implementation plan, Module 1 guide
+├── docs/                     ✅ implementation plan, Module 1 and 2 guides, data versioning
 ├── feasibility/              ✅ prototype script and results
 ├── data/registry/            ✅ stations.csv (later: corridors.yaml, routes.csv)
 ├── ml/
 │   ├── ingestion/            ✅ METAR, Open-Meteo, CAMS clients
 │   ├── validation/           ✅ Pandera schemas, rules, report
-│   ├── features/             night dataset + shared feature builder
+│   ├── features/             ✅ labels, shared feature builder, output schema
 │   ├── models/               baselines, LightGBM
 │   ├── calibration/          isotonic calibration, alert thresholds
 │   └── evaluation/
-├── pipelines/                ✅ ingest, validate, import_snapshot, flows
+├── pipelines/                ✅ ingest, validate, import_snapshot, flows, build_features
 │                                (later: train, evaluate, score_nightly, detect_drift, promote, replay)
 ├── backend/                  FastAPI: main.py, routes/, services/, schemas/
 ├── frontend/                 Streamlit: app.py, pages/, components/
 ├── monitoring/               prometheus.yml, grafana/
-├── tests/                    ✅ ingestion and validation (later: features incl. leakage, models, API)
+├── tests/                    ✅ ingestion, validation, features incl. leakage (later: models, API)
 ├── .github/workflows/        ✅ tests on every push
-├── dvc.yaml, Dockerfile, docker-compose.yml
+├── dvc.yaml, params.yaml     ✅ data pipeline: validate → features
+├── Dockerfile, docker-compose.yml
 └── requirements.txt          ✅
 ```
 
@@ -430,7 +431,7 @@ These are future extensions. The system makes no claim about conditions between 
 - [x] Scheduled ingestion of airport reports, weather forecasts and CAMS
 - [x] Validation rules and night-coverage checks
 - [ ] Station registry and corridor mapping *(registry done; corridor mapping in Module 4)*
-- [ ] Night dataset and shared feature builder with leakage test
+- [x] Night dataset and shared feature builder with leakage test
 - [ ] Five fog-forecasting experiments per horizon
 - [ ] Calibrated probabilities and customer alert thresholds
 - [ ] Route advice and forecast explanations
@@ -439,7 +440,7 @@ These are future extensions. The system makes no claim about conditions between 
 
 ### MLOps infrastructure
 
-- [ ] DVC-versioned data snapshots
+- [x] DVC-versioned data snapshots *(data-v1, stored in S3)*
 - [ ] MLflow experiment tracking
 - [ ] MLflow model registry with champion and challenger aliases
 - [ ] Automated evaluation in CI

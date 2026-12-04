@@ -1,0 +1,5 @@
+[core]
+    remote = shared
+['remote "shared"']
+    url = s3://weatherly-dvc-rastaclear/dvc
+    region = ap-south-1

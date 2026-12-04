@@ -1,0 +1,3 @@
+# Settings DVC watches. Change a value and run `dvc repro`: only the stages that use it re-run.
+features:
+  uncertain_rule: drop   # drop | keep | weight: how "no fog" nights with missing 2am-6am reports are used in training

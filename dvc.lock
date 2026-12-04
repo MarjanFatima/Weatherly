@@ -1,0 +1,33 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python -m pipelines.validate --as-of latest
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: e75ecfa8fe1ff98649a75cb5d43fd82a.dir
+      size: 43075902
+      nfiles: 20
+    - path: data/registry/stations.csv
+      hash: md5
+      md5: 2e9eb48e649b4187779d1e70af9d2b68
+      size: 485
+    - path: ml/config.py
+      hash: md5
+      md5: c08f834a97c105122aa9d2340790bfe8
+      size: 3620
+    - path: ml/validation
+      hash: md5
+      md5: 3137bc29ab027a7de9a6893d8352d3d6.dir
+      size: 19231
+      nfiles: 4
+    - path: pipelines/validate.py
+      hash: md5
+      md5: 1ddd776078748aa88e3b08fc84eaac69
+      size: 6121
+    outs:
+    - path: data/validated
+      hash: md5
+      md5: cbb6051a1fc412c09088e9f9cea829ca.dir
+      size: 24043563
+      nfiles: 3

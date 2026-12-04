@@ -3,10 +3,9 @@ __pycache__/
 .pytest_cache/
 *.tmp
 .DS_Store
-# data is versioned with DVC, not Git
-data/raw/
-data/validated/
+# data is versioned with DVC, not Git: DVC adds its own entries for data/raw, data/validated and data/features
 data/state/
-# keep only the latest validation report in Git
-reports/validation_2*.json
-reports/validation_2*.md
+data/features/live_*.csv
+# validation reports are rebuilt on every run, so they stay on each laptop
+reports/validation_*.json
+reports/validation_*.md
