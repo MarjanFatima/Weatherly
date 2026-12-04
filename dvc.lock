@@ -14,8 +14,8 @@ stages:
       size: 485
     - path: ml/config.py
       hash: md5
-      md5: c08f834a97c105122aa9d2340790bfe8
-      size: 3620
+      md5: 4051e4931e5a052872a0b14ebf71a01b
+      size: 5755
     - path: ml/validation
       hash: md5
       md5: 3137bc29ab027a7de9a6893d8352d3d6.dir
@@ -31,3 +31,40 @@ stages:
       md5: cbb6051a1fc412c09088e9f9cea829ca.dir
       size: 24043563
       nfiles: 3
+  features:
+    cmd: python -m pipelines.build_features --rule drop
+    deps:
+    - path: data/validated
+      hash: md5
+      md5: cbb6051a1fc412c09088e9f9cea829ca.dir
+      size: 24043563
+      nfiles: 3
+    - path: ml/config.py
+      hash: md5
+      md5: 4051e4931e5a052872a0b14ebf71a01b
+      size: 5755
+    - path: ml/features
+      hash: md5
+      md5: 7ee8e4d91ab75a21224a3b5da99ac793.dir
+      size: 12347
+      nfiles: 4
+    - path: pipelines/build_features.py
+      hash: md5
+      md5: b2d3e488dee2dfcc3501486a43d8407c
+      size: 6286
+    params:
+      params.yaml:
+        features.uncertain_rule: drop
+    outs:
+    - path: data/features/manifest.json
+      hash: md5
+      md5: 24170c3f52a27b353a2d6b8fc67ee6f8
+      size: 1373
+    - path: data/features/nightly_h1.csv
+      hash: md5
+      md5: 35e89867ff9188b43373dfaf7a5e3692
+      size: 2490923
+    - path: data/features/nightly_h2.csv
+      hash: md5
+      md5: 7b83ec4094799415a8503f0817bb105a
+      size: 2491603

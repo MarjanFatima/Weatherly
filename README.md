@@ -61,6 +61,12 @@ python -m pipelines.ingest incremental     # download the newest reports (then: 
 ```
 `data-v1` gives `train 2590 rows (323 fog), test 599 rows (107 fog)` in `data/features/manifest.json`.
 
+**5. Build the model datasets** (Module 2; takes a few seconds)
+```bash
+python -m pipelines.build_features
+```
+Expect `train 2590 rows (323 fog), test 599 rows (107 fog)` for both horizons. The files appear in `data/features/`.
+
 ---
 
 ## What's in this repo

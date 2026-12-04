@@ -59,6 +59,20 @@ STALE_AFTER_H = {"metar": 3, "forecast": 30, "cams": 30}
 HOURLY_RULE = "min"           # "min": lowest visibility of all reports in the hour; "first": first report only
 
 
+# --- Module 2: night dataset and features ---------------------------------------
+FOG_THRESHOLD_M = 200          # dense fog: lowest night visibility of 200 m or less
+ISSUE_HOUR = 15                # forecasts are issued at 15:00 local
+OBS_HOUR = ISSUE_HOUR - 1      # latest complete hour before issue (14:00-14:59)
+HORIZONS = (1, 2)              # 1 = tonight, 2 = tomorrow night
+UNCERTAIN_PEAK_MIN = 4         # a "no fog" night with fewer peak-hour reports (of 5) is uncertain
+UNCERTAIN_POLICY = "drop"      # drop | weight | keep  (agreed default: drop uncertain no-fog nights)
+UNCERTAIN_WEIGHT = 0.5         # used when UNCERTAIN_POLICY == "weight"
+FOG_SEASON_MONTHS = (10, 11, 12, 1, 2, 3)
+TEST_START, TEST_END = "2025-11-01", "2026-02-28"   # frozen test season (train = fog-season nights before TEST_START)
+LIVE_START = "2026-10-01"                            # nights from here on are "live" (monitoring, retraining)
+LEAKAGE_SAMPLE = 60            # rows re-built from truncated data in each dataset build
+
+
 @dataclass(frozen=True)
 class Paths:
     data: Path
@@ -71,6 +85,8 @@ class Paths:
     def state_file(self) -> Path: return self.data / "state" / "ingest_state.json"
     @property
     def registry(self) -> Path: return self.data / "registry" / "stations.csv"
+    @property
+    def features(self) -> Path: return self.data / "features"
     @property
     def reports(self) -> Path: return self.data.parent / "reports" if self.data == ROOT / "data" else self.data / "reports"
 
@@ -86,3 +102,16 @@ def load_stations(active_only: bool = True) -> pd.DataFrame:
     st = pd.read_csv(p)
     st["active"] = st["active"].astype(str).str.lower().eq("true")
     return st[st["active"]].reset_index(drop=True) if active_only else st
+
+# --- Module 2: labels and features ---------------------------------------------
+FOG_THRESHOLD_M = 200          # dense fog = visibility of 200 m or less (closure range)
+ISSUE_HOUR = 15                # forecasts are issued at 15:00 local time
+OBS_HOURS = (14, 13, 12)       # observation hour used at issue time, first available (14:00-14:59 is the
+                               # latest complete hour; the 15:00 row would include reports after 15:00)
+HORIZONS = (1, 2)              # 1 = tonight, 2 = tomorrow night
+UNCERTAIN_MIN_PEAK_HOURS = 4   # a "no fog" night with fewer reports in the peak fog hours is uncertain
+UNCERTAIN_RULE = "drop"        # drop | keep | weight  (how uncertain "no fog" nights are used in training)
+UNCERTAIN_WEIGHT = 0.5         # sample weight when UNCERTAIN_RULE = "weight"
+FOG_SEASON_MONTHS = (10, 11, 12, 1, 2, 3)
+TRAIN_END = "2025-10-31"       # training = fog-season nights before the test season
+TEST_START, TEST_END = "2025-11-01", "2026-02-28"   # frozen test season (as in the feasibility test)
