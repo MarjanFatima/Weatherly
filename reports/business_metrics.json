@@ -1,0 +1,18 @@
+{
+  "hold_pkr": 17000.0,
+  "stuck_pkr": 59500.0,
+  "break_even": 0.286,
+  "passed": true,
+  "h1": {
+    "cost_pkr": 3442500.0,
+    "saved_vs_always_send": 0.459,
+    "share_of_possible_savings": 0.643,
+    "calibration_error": 0.0344
+  },
+  "h2": {
+    "cost_pkr": 3561500.0,
+    "saved_vs_always_send": 0.441,
+    "share_of_possible_savings": 0.617,
+    "calibration_error": 0.0287
+  }
+}

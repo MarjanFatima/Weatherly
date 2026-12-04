@@ -25,3 +25,38 @@ stages:
       - data/features/nightly_h1.csv
       - data/features/nightly_h2.csv
       - data/features/manifest.json
+  train:
+    cmd: python -m pipelines.train
+    deps:
+      - data/features/nightly_h1.csv
+      - data/features/nightly_h2.csv
+      - data/features/manifest.json
+      - ml/models
+      - ml/evaluation
+      - pipelines/train.py
+    params:
+      - train
+    outs:
+      - models
+      - reports/model_report.md:
+          cache: false
+    metrics:
+      - reports/model_metrics.json:
+          cache: false
+  evaluate:                      # the promotion gate: fails (stops the pipeline) if a criterion isn't met
+    cmd: python -m pipelines.evaluate
+    deps:
+      - models
+      - data/features/nightly_h1.csv
+      - data/features/nightly_h2.csv
+      - ml/evaluation
+      - pipelines/evaluate.py
+    params:
+      - business
+      - acceptance
+    outs:
+      - reports/model_evaluation.md:
+          cache: false
+    metrics:
+      - reports/business_metrics.json:
+          cache: false

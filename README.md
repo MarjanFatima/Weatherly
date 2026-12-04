@@ -12,17 +12,19 @@ It learns from hourly visibility reports at five airports (Lahore, Islamabad, Fa
 
 | Done | Still to do |
 |---|---|
-| ✅ Feasibility tested: the data exists, is clean, and a first model beats simple baselines | Module 3: fog models tracked in MLflow |
-| ✅ **Module 1 built:** data download, validation, scheduling | Module 4: motorway corridor risk and route advice |
-| ✅ Live downloads tested on a laptop (2 Dec 2026) | Module 5: API and replay engine |
-| ✅ **Module 2 built:** labels, nightly datasets for tonight and tomorrow, leakage tests (22 tests in total) | Module 6: dispatcher dashboard |
-| ✅ **Data versioned with DVC** (`data-v1`), stored in Amazon S3 | CI/CD deployment, AWS server, monitoring, feedback loop |
+| ✅ Feasibility tested: the data exists, is clean, and a first model beats simple baselines | Module 4: motorway corridor risk and route advice |
+| ✅ **Module 1 built:** data download, validation, scheduling | Module 5: API and replay engine |
+| ✅ **Module 2 built:** labels, nightly datasets for tonight and tomorrow, leakage tests | Module 6: dispatcher dashboard |
+| ✅ **Data versioned with DVC** (`data-v1`), stored in Amazon S3 | Shared MLflow server, promotion gate |
+| ✅ **Module 3 built:** 5 experiments per horizon, tuned and calibrated, logged and registered in MLflow | CI/CD deployment, AWS server, monitoring, feedback loop |
+| ✅ **Model evaluation:** PKR cost replay of the test winter and acceptance criteria (the promotion gate). 32 tests in total | |
 
 ### Key findings so far
 - **Data:** 4 years (Oct 2022 – Nov 2026) for 5 airports. Under 0.2% of values missing, and no gaps at all in the weather and smog data.
 - **Labels:** a night counts as dense fog when visibility falls to 200 m or less between 8pm and 9am. There are 7,520 labelled airport-nights, about 11% of fog-season nights.
 - **First results:** alert quality (CSI) of 0.54 vs. 0.45 for "same as last night" tonight, and 0.49 vs. 0.35 tomorrow night.
-- **Module 2 check:** a quick LightGBM on the new datasets gives 0.55 vs. 0.45 tonight and 0.50 vs. 0.35 tomorrow night, so the pipeline matches the prototype.
+- **Models:** the selected model (logistic regression, calibrated) scores CSI 0.57 vs. 0.45 for "same as last night" tonight, and 0.54 vs. 0.35 tomorrow night. It catches 86% of fog nights. Details: [reports/model_report.md](reports/model_report.md).
+- **Business value:** over the test winter, following SmogReady's advice would have cut the cost of fog from PKR 6.4m to PKR 3.4m (46% less) vs. always sending trucks. Holding costs ~PKR 17,000 a night and getting stuck ~PKR 59,500. Details: [reports/model_evaluation.md](reports/model_evaluation.md).
 - **Weak spots:**
   - Lahore has about 50% false alarms.
   - Islamabad has too few fog nights to judge.
@@ -52,20 +54,19 @@ Full guide: [docs/data_versioning.md](docs/data_versioning.md).
 ```bash
 python -m pytest -q
 ```
-Expect `22 passed`.
+Expect `32 passed`.
 
 **4. Rebuild or update the data** (optional)
 ```bash
-dvc repro                                  # re-runs validation and features only if code or settings changed
+dvc repro                                  # re-runs validate → features → train → evaluate, only where something changed
 python -m pipelines.ingest incremental     # download the newest reports (then: dvc add data/raw && dvc repro)
 ```
 `data-v1` gives `train 2590 rows (323 fog), test 599 rows (107 fog)` in `data/features/manifest.json`.
 
-**5. Build the model datasets** (Module 2; takes a few seconds)
+**5. See the models in MLflow**
 ```bash
-python -m pipelines.build_features
+mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:5000
 ```
-Expect `train 2590 rows (323 fog), test 599 rows (107 fog)` for both horizons. The files appear in `data/features/`.
 
 ---
 
@@ -73,18 +74,19 @@ Expect `train 2590 rows (323 fog), test 599 rows (107 fog)` for both horizons. T
 
 | Folder | What it is |
 |---|---|
-| `docs/` | The implementation plan and the Module 1 and 2 guides |
+| `docs/` | The implementation plan, the Module 1–3 guides and the data versioning guide |
 | `ml/ingestion/` | Downloads airport reports, weather forecasts and CAMS smog data |
 | `ml/validation/` | Data-quality checks (Pandera) and the validation report |
 | `ml/features/` | Fog labels and the feature builder shared by training and live forecasts |
-| `pipelines/` | Commands you run: `ingest`, `validate`, `import_snapshot`, `build_features`, `flows` (scheduling) |
+| `ml/models/`, `ml/evaluation/` | The five fog experiments, calibration, and scores |
+| `pipelines/` | Commands you run: `ingest`, `validate`, `import_snapshot`, `build_features`, `train`, `evaluate`, `flows` (scheduling) |
 | `data/registry/` | The list of airports and the motorways they cover |
-| `dvc.yaml`, `params.yaml` | The DVC data pipeline (validate → features) and its settings |
+| `dvc.yaml`, `params.yaml` | The DVC pipeline (validate → features → train → evaluate) and its settings, incl. PKR costs |
 | `tests/` | Automated tests; they also run on GitHub on every push |
 | `feasibility/` | The prototype script and its results (reference only) |
-| `reports/` | The latest validation report |
+| `reports/` | Model results (`model_report.md`) and the evaluation with PKR costs and acceptance criteria (`model_evaluation.md`) |
 
-**Module 3 starts from** `data/features/nightly_h1.csv` (tonight) and `nightly_h2.csv` (tomorrow night). See [docs/module2_features.md](docs/module2_features.md).
+**The API (Module 5) loads** the MLflow model `smogready-fog-h1@champion` (tonight) and `smogready-fog-h2@champion` (tomorrow night). See [docs/module3_models.md](docs/module3_models.md).
 
 ---
 
@@ -93,7 +95,7 @@ Expect `train 2590 rows (323 fog), test 599 rows (107 fog)` for both horizons. T
 | Role | Owns |
 |---|---|
 | 1. Data | Module 1 and DVC (built). Next: Sargodha station, replay data |
-| 2. ML | Module 2 (built). Next: Module 3 models and calibration |
+| 2. ML | Modules 2–3 and evaluation (built). Next: help with MLflow logging and the promotion gate in CI |
 | 3. MLOps | MLflow, CI/CD, promotion gate, feedback loop, rollback |
 | 4. Backend | Module 4–5: corridor risk, route advice, FastAPI, replay engine |
 | 5. Deployment | Module 6: dashboard; Docker, AWS, Prometheus/Grafana |
