@@ -9,3 +9,8 @@ data/features/live_*.csv
 # validation reports are rebuilt on every run, so they stay on each laptop
 reports/validation_*.json
 reports/validation_*.md
+# MLflow runs stay local until the shared MLflow server is set up (Days 5-7)
+mlflow.db
+mlruns/
+mlartifacts/
+/models

@@ -68,3 +68,134 @@ stages:
       hash: md5
       md5: 7b83ec4094799415a8503f0817bb105a
       size: 2491603
+  train:
+    cmd: python -m pipelines.train
+    deps:
+    - path: data/features/manifest.json
+      hash: md5
+      md5: 24170c3f52a27b353a2d6b8fc67ee6f8
+      size: 1373
+    - path: data/features/nightly_h1.csv
+      hash: md5
+      md5: 35e89867ff9188b43373dfaf7a5e3692
+      size: 2490923
+    - path: data/features/nightly_h2.csv
+      hash: md5
+      md5: 7b83ec4094799415a8503f0817bb105a
+      size: 2491603
+    - path: ml/evaluation
+      hash: md5
+      md5: 16cadfa8ee6adf062c898fd26dff2200.dir
+      size: 6492
+      nfiles: 3
+    - path: ml/models
+      hash: md5
+      md5: bb383ab93bbf2eb67eb174f80fb4d7d0.dir
+      size: 11005
+      nfiles: 4
+    - path: pipelines/train.py
+      hash: md5
+      md5: 35516e41772fe366c3f050f23156e7d2
+      size: 12044
+    params:
+      params.yaml:
+        train:
+          calibration: isotonic
+          logistic:
+            C: 0.5
+          lightgbm:
+            n_estimators: 200
+            num_leaves: 4
+            min_child_samples: 50
+            learning_rate: 0.03
+            reg_lambda: 1.0
+          tune:
+            logistic:
+              C:
+              - 0.05
+              - 0.1
+              - 0.3
+              - 0.5
+              - 1.0
+              - 3.0
+            lightgbm:
+              num_leaves:
+              - 4
+              - 7
+              n_estimators:
+              - 200
+              - 400
+    outs:
+    - path: models
+      hash: md5
+      md5: f94700acb3b58859180681ff5abe84de.dir
+      size: 14682
+      nfiles: 2
+    - path: reports/model_metrics.json
+      hash: md5
+      md5: 106aefc900a0646bbb1335020c5c5d1d
+      size: 3935
+    - path: reports/model_report.md
+      hash: md5
+      md5: 787ab207aa39536aeca8265d4cf05195
+      size: 2410
+  evaluate:
+    cmd: python -m pipelines.evaluate
+    deps:
+    - path: data/features/nightly_h1.csv
+      hash: md5
+      md5: 35e89867ff9188b43373dfaf7a5e3692
+      size: 2490923
+    - path: data/features/nightly_h2.csv
+      hash: md5
+      md5: 7b83ec4094799415a8503f0817bb105a
+      size: 2491603
+    - path: ml/evaluation
+      hash: md5
+      md5: 16cadfa8ee6adf062c898fd26dff2200.dir
+      size: 6492
+      nfiles: 3
+    - path: models
+      hash: md5
+      md5: f94700acb3b58859180681ff5abe84de.dir
+      size: 14682
+      nfiles: 2
+    - path: pipelines/evaluate.py
+      hash: md5
+      md5: 8a23cb07c95bd84a14f07e1df9601f8c
+      size: 18597
+    params:
+      params.yaml:
+        acceptance:
+          beats_persistence_csi: true
+          min_skill_vs_climatology: 0.1
+          max_calibration_error: 0.05
+          min_airport_csi: 0.3
+          min_airport_fog_nights: 10
+          min_savings_vs_always_send: 0.3
+        business:
+          diesel_pkr_per_litre: 340
+          truck_time_pkr_per_hour: 2500
+          hold:
+            delay_hours: 6
+            driver_allowance_pkr: 2000
+          stuck:
+            delay_hours: 10
+            idling_litres_per_hour: 2.5
+            driver_allowance_pkr: 2000
+            late_delivery_pkr: 9000
+            accident_risk_pkr: 15000
+          sensitivity_ratios:
+          - 2
+          - 3
+          - 5
+          - 8
+    outs:
+    - path: reports/business_metrics.json
+      hash: md5
+      md5: 580c9c4205e118f805879f5efeedae3f
+      size: 388
+    - path: reports/model_evaluation.md
+      hash: md5
+      md5: c182ca871d2c68ef44b2bd06a2800a8b
+      size: 7202

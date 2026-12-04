@@ -1,3 +1,47 @@
 # Settings DVC watches. Change a value and run `dvc repro`: only the stages that use it re-run.
 features:
   uncertain_rule: drop   # drop | keep | weight: how "no fog" nights with missing 2am-6am reports are used in training
+train:
+  calibration: isotonic          # isotonic | none  (for E4 and E5)
+  logistic:
+    C: 0.5
+  lightgbm:                      # chosen by training-season cross-validation (simpler trees did best)
+    n_estimators: 200
+    num_leaves: 4
+    min_child_samples: 50
+    learning_rate: 0.03
+    reg_lambda: 1.0
+  tune:                          # small grids, judged by training-season cross-validation (lowest Brier wins)
+    logistic:
+      C: [0.05, 0.1, 0.3, 0.5, 1.0, 3.0]
+    lightgbm:
+      num_leaves: [4, 7]
+      n_estimators: [200, 400]
+
+# Business evaluation: what a fog decision costs one truck for one night, in PKR (Dec 2026 prices).
+# Two totals matter: the cost of holding/rerouting (planned) and the cost of getting stuck (unplanned).
+# Change any figure and run `dvc repro`: only the evaluation re-runs.
+business:
+  diesel_pkr_per_litre: 340      # OGRA high-speed diesel price from 2 Dec 2026
+  truck_time_pkr_per_hour: 2500  # what one hour of a 22-wheeler's time is worth: Lahore-Islamabad fare ~PKR 90,000
+                                 # minus diesel ~PKR 43,000 and M-2 toll PKR 6,210, over a ~16-hour working day
+  hold:                          # planned: the driver waits for the fog to lift (or takes the slower GT road)
+    delay_hours: 6
+    driver_allowance_pkr: 2000   # driver and helper overnight food and stay
+  stuck:                         # unplanned: the truck is on the motorway when it closes
+    delay_hours: 10              # closures often last ~8 hours, plus the queue when it reopens
+    idling_litres_per_hour: 2.5  # engine running for heat and lights while waiting
+    driver_allowance_pkr: 2000
+    late_delivery_pkr: 9000      # missed delivery slot, ~10% of the fare, because the customer wasn't warned
+    accident_risk_pkr: 15000     # expected cost of driving into or waiting in dense fog (damage, cargo, insurance)
+  sensitivity_ratios: [2, 3, 5, 8]   # stuck cost / hold cost ratios to check the conclusion is robust
+
+# The bar a model must clear before it can be deployed (also the promotion gate for retrained models).
+acceptance:
+  beats_persistence_csi: true    # higher CSI than "same as last night" on the test season
+  min_skill_vs_climatology: 0.10 # Brier skill score of at least 0.10 vs climatology
+  max_calibration_error: 0.05    # forecast probabilities within 5 points of what happened, on average
+  min_airport_csi: 0.30          # no airport left badly served ...
+  min_airport_fog_nights: 10     # ... judged only where the test winter had enough fog nights to tell
+                                 # (added after the first run: Islamabad had 5, too few to judge; still reported)
+  min_savings_vs_always_send: 0.30   # saves at least 30% of the fog cost of always sending

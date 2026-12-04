@@ -125,19 +125,19 @@ Each hourly record contains:
 
 **Deliverable:** a reproducible night-level dataset per airport and horizon.
 
-### Module 3 — Fog forecasting models
+### Module 3 — Fog forecasting models ✅ built (see `docs/module3_models.md`)
 
 **Core ML component.** Predict the probability of dense fog at each airport, tonight and tomorrow night.
 
 | Experiment | Model | Role |
 | --- | --- | --- |
-| E1 | Persistence: same as last night | Rule baseline |
-| E2 | Climatology: usual share of fog nights for that week and airport | Seasonal baseline |
+| E1 | Persistence: how often fog follows a fog or clear night, per airport | Rule baseline |
+| E2 | Climatology: usual share of fog nights for that month and airport | Seasonal baseline |
 | E3 | Weather model's visibility forecast | Physics baseline |
-| E4 | LightGBM, observations only | ML candidate |
+| E4 | Logistic regression, observations + weather forecasts | ML candidate (**selected** on both horizons) |
 | E5 | LightGBM, observations + weather forecasts | Main candidate |
 
-Train one model per horizon on all airports together, with the airport as a feature. Evaluate all five on the same back-test.
+Train one model per horizon on all airports together, with the airport as a feature. Calibration, alert thresholds and model choice use season-wise cross-validation on the training seasons; the test season is scored once. Result on data-v1: test CSI 0.59 tonight and 0.54 tomorrow night, vs 0.45 and 0.35 for persistence.
 
 **Deliverable:** a versioned fog model that beats all three baselines.
 
@@ -341,24 +341,23 @@ Folders that exist today are marked ✅; the rest are added as each module is bu
 ```text
 Weatherly/
 ├── README.md                 ✅
-├── docs/                     ✅ implementation plan, Module 1 and 2 guides, data versioning
+├── docs/                     ✅ implementation plan, Module 1–3 guides, data versioning
 ├── feasibility/              ✅ prototype script and results
 ├── data/registry/            ✅ stations.csv (later: corridors.yaml, routes.csv)
 ├── ml/
 │   ├── ingestion/            ✅ METAR, Open-Meteo, CAMS clients
 │   ├── validation/           ✅ Pandera schemas, rules, report
 │   ├── features/             ✅ labels, shared feature builder, output schema
-│   ├── models/               baselines, LightGBM
-│   ├── calibration/          isotonic calibration, alert thresholds
-│   └── evaluation/
-├── pipelines/                ✅ ingest, validate, import_snapshot, flows, build_features
-│                                (later: train, evaluate, score_nightly, detect_drift, promote, replay)
+│   ├── models/               ✅ E1–E5, season-wise CV, isotonic calibration, thresholds, MLflow wrapper
+│   └── evaluation/           ✅ Brier, skill score, CSI, reliability
+├── pipelines/                ✅ ingest, validate, import_snapshot, flows, build_features, train, evaluate
+│                                (later: evaluate, score_nightly, detect_drift, promote, replay)
 ├── backend/                  FastAPI: main.py, routes/, services/, schemas/
 ├── frontend/                 Streamlit: app.py, pages/, components/
 ├── monitoring/               prometheus.yml, grafana/
-├── tests/                    ✅ ingestion, validation, features incl. leakage (later: models, API)
+├── tests/                    ✅ ingestion, validation, features incl. leakage, models (later: API)
 ├── .github/workflows/        ✅ tests on every push
-├── dvc.yaml, params.yaml     ✅ data pipeline: validate → features
+├── dvc.yaml, params.yaml     ✅ pipeline: validate → features → train → evaluate (gate)
 ├── Dockerfile, docker-compose.yml
 └── requirements.txt          ✅
 ```
@@ -432,8 +431,8 @@ These are future extensions. The system makes no claim about conditions between 
 - [x] Validation rules and night-coverage checks
 - [ ] Station registry and corridor mapping *(registry done; corridor mapping in Module 4)*
 - [x] Night dataset and shared feature builder with leakage test
-- [ ] Five fog-forecasting experiments per horizon
-- [ ] Calibrated probabilities and customer alert thresholds
+- [x] Five fog-forecasting experiments per horizon
+- [ ] Calibrated probabilities and customer alert thresholds *(calibration and default threshold done; customer thresholds in Module 4)*
 - [ ] Route advice and forecast explanations
 - [ ] FastAPI service and replay engine
 - [ ] Streamlit dashboard: corridor board, route planner, scorecard, settings
@@ -441,11 +440,11 @@ These are future extensions. The system makes no claim about conditions between 
 ### MLOps infrastructure
 
 - [x] DVC-versioned data snapshots *(data-v1, stored in S3)*
-- [ ] MLflow experiment tracking
-- [ ] MLflow model registry with champion and challenger aliases
+- [x] MLflow experiment tracking *(local; shared server at deployment)*
+- [x] MLflow model registry with champion and challenger aliases
 - [ ] Automated evaluation in CI
 - [ ] CI/CD with GitHub Actions *(tests run on every push; deployment still to do)*
-- [ ] Promotion gate (approve and reject demonstrated)
+- [ ] Promotion gate (approve and reject demonstrated) *(criteria and `pipelines.evaluate` built; CI wiring to do)*
 - [ ] AWS deployment
 - [ ] Prometheus and Grafana with service and ML metrics
 - [ ] Nightly scoring, drift detection and retraining
@@ -458,7 +457,7 @@ These are future extensions. The system makes no claim about conditions between 
 - [x] Data feasibility report (visibility)
 - [ ] Notes from fleet-operator interviews
 - [ ] API documentation
-- [ ] Model evaluation report
+- [x] Model evaluation report *(reports/model_evaluation.md: PKR cost replay, confidence ranges, calibration, acceptance criteria)*
 - [ ] MLOps lifecycle documentation
 - [ ] Deployment instructions
 - [ ] Final demonstration
