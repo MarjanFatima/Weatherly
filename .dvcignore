@@ -1,0 +1,4 @@
+# Python caches are not code changes
+__pycache__/
+*.pyc
+.pytest_cache/

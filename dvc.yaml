@@ -1,0 +1,27 @@
+# The data pipeline after download. `dvc repro` re-runs only the steps whose inputs changed.
+# Downloads (python -m pipelines.ingest ...) stay outside: they depend on the internet, so
+# their results are saved as data/raw.dvc instead (see docs/data_versioning.md).
+stages:
+  validate:
+    cmd: python -m pipelines.validate --as-of latest
+    deps:
+      - data/raw
+      - data/registry/stations.csv
+      - ml/config.py
+      - ml/validation
+      - pipelines/validate.py
+    outs:
+      - data/validated
+  features:
+    cmd: python -m pipelines.build_features --rule ${features.uncertain_rule}
+    deps:
+      - data/validated
+      - ml/config.py
+      - ml/features
+      - pipelines/build_features.py
+    params:
+      - features.uncertain_rule
+    outs:
+      - data/features/nightly_h1.csv
+      - data/features/nightly_h2.csv
+      - data/features/manifest.json

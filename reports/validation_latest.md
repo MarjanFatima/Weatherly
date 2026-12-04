@@ -1,12 +1,12 @@
 # Validation report — WARN
 
-Run at 2026-12-02 10:22 UTC · data fingerprint `9353fc2924d0` · stations OPLA, OPIS, OPFA, OPMT, OPST
+Run at 2026-12-04 08:37 UTC · data fingerprint `1b0ef70beb5c` · stations OPLA, OPIS, OPFA, OPMT, OPST
 
-- metar_hourly.csv: 175,539 rows
-- night_coverage.csv: 7,565 airport-nights, 7,520 labelable
-- forecast_hourly.csv: 181,440 rows
+- metar_hourly.csv: 177,083 rows
+- night_coverage.csv: 7,630 airport-nights, 7,585 labelable
+- forecast_hourly.csv: 183,000 rows
 
-Checks: 154 pass, 8 warn, 0 fail
+Checks: 159 pass, 8 warn, 0 fail
 
 ## Failures
 
@@ -20,7 +20,7 @@ None.
 | OPIS    | range_wind_kt              |       3 | outside 0-100; set to missing                                                                                                                                 |
 | OPFA    | dewpoint_above_temperature |       1 | physically impossible; dew point and humidity set to missing                                                                                                  |
 | OPFA    | reporting_interval_change  |       1 | 2022-23: 60 min, 2023-24: 60 min, 2024-25: 60 min, 2025-26: 30 min, 2026-27: 30 min; frequency changed, so fog counts are not fully comparable across seasons |
-| OPFA    | peak_fog_hours_missing     |     318 | 41.6% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there                                               |
+| OPFA    | peak_fog_hours_missing     |     318 | 40.9% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there                                               |
 | OPMT    | range_wind_kt              |       1 | outside 0-100; set to missing                                                                                                                                 |
 | OPST    | range_wind_kt              |       1 | outside 0-100; set to missing                                                                                                                                 |
 | OPST    | reporting_interval_change  |       1 | 2022-23: 60 min, 2023-24: 60 min, 2024-25: 60 min, 2025-26: 30 min, 2026-27: 30 min; frequency changed, so fog counts are not fully comparable across seasons |
@@ -44,7 +44,7 @@ None.
 | OPLA    | reporting_interval_change           | warning    | pass     |       0 | 2022-23: 30 min, 2023-24: 30 min, 2024-25: 30 min, 2025-26: 30 min, 2026-27: 30 min                                                                           |
 | OPLA    | thin_nights                         | warning    | pass     |       0 | 0.0% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)                                                                    |
 | OPLA    | peak_fog_hours_missing              | warning    | pass     |       1 | 0.1% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there                                                |
-| OPLA    | recent_coverage                     | warning    | pass     |     100 | 100% of hours reported in the 7 days to 2026-11-21 04:00                                                                                                      |
+| OPLA    | recent_coverage                     | warning    | pass     |      99 | 99% of hours reported in the 7 days to 2026-12-04 01:00                                                                                                       |
 | OPLA    | range_fc_temp_c                     | warning    | pass     |       0 | outside -15-55; set to missing                                                                                                                                |
 | OPLA    | range_fc_rh                         | warning    | pass     |       0 | outside 0-100; set to missing                                                                                                                                 |
 | OPLA    | range_fc_dewpoint_c                 | warning    | pass     |       0 | outside -40-40; set to missing                                                                                                                                |
@@ -53,7 +53,7 @@ None.
 | OPLA    | range_fc_visibility_m               | warning    | pass     |       0 | outside 0-100000; set to missing                                                                                                                              |
 | OPLA    | range_pm25                          | warning    | pass     |       0 | outside 0-1500; set to missing                                                                                                                                |
 | OPLA    | forecast_dewpoint_above_temperature | warning    | pass     |       0 | set to missing                                                                                                                                                |
-| OPLA    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-11-20                                                                                                               |
+| OPLA    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-12-03                                                                                                               |
 | OPLA    | forecast_nulls_fc_temp_c            | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPLA    | forecast_nulls_fc_rh                | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPLA    | forecast_nulls_fc_dewpoint_c        | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
@@ -61,6 +61,7 @@ None.
 | OPLA    | forecast_nulls_fc_cloud_pct         | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPLA    | forecast_nulls_fc_visibility_m      | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPLA    | forecast_nulls_pm25                 | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
+| OPLA    | live_forecast_horizon               | warning    | pass     |      58 | 58 future hours in the latest issue (need 48 for tonight and tomorrow night)                                                                                  |
 | OPIS    | schema_raw_metar                    | critical   | pass     |       0 | structure as agreed                                                                                                                                           |
 | OPIS    | duplicate_reports                   | warning    | pass     |       0 | repeated timestamps removed                                                                                                                                   |
 | OPIS    | unparseable_timestamps              | warning    | pass     |       0 | rows dropped                                                                                                                                                  |
@@ -76,7 +77,7 @@ None.
 | OPIS    | reporting_interval_change           | warning    | pass     |       0 | 2022-23: 30 min, 2023-24: 30 min, 2024-25: 30 min, 2025-26: 30 min, 2026-27: 30 min                                                                           |
 | OPIS    | thin_nights                         | warning    | pass     |       3 | 0.4% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)                                                                    |
 | OPIS    | peak_fog_hours_missing              | warning    | pass     |       4 | 0.5% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there                                                |
-| OPIS    | recent_coverage                     | warning    | pass     |     100 | 100% of hours reported in the 7 days to 2026-11-21 04:00                                                                                                      |
+| OPIS    | recent_coverage                     | warning    | pass     |     100 | 100% of hours reported in the 7 days to 2026-12-04 01:00                                                                                                      |
 | OPIS    | range_fc_temp_c                     | warning    | pass     |       0 | outside -15-55; set to missing                                                                                                                                |
 | OPIS    | range_fc_rh                         | warning    | pass     |       0 | outside 0-100; set to missing                                                                                                                                 |
 | OPIS    | range_fc_dewpoint_c                 | warning    | pass     |       0 | outside -40-40; set to missing                                                                                                                                |
@@ -85,7 +86,7 @@ None.
 | OPIS    | range_fc_visibility_m               | warning    | pass     |       0 | outside 0-100000; set to missing                                                                                                                              |
 | OPIS    | range_pm25                          | warning    | pass     |       0 | outside 0-1500; set to missing                                                                                                                                |
 | OPIS    | forecast_dewpoint_above_temperature | warning    | pass     |       0 | set to missing                                                                                                                                                |
-| OPIS    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-11-20                                                                                                               |
+| OPIS    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-12-03                                                                                                               |
 | OPIS    | forecast_nulls_fc_temp_c            | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPIS    | forecast_nulls_fc_rh                | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPIS    | forecast_nulls_fc_dewpoint_c        | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
@@ -93,6 +94,7 @@ None.
 | OPIS    | forecast_nulls_fc_cloud_pct         | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPIS    | forecast_nulls_fc_visibility_m      | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPIS    | forecast_nulls_pm25                 | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
+| OPIS    | live_forecast_horizon               | warning    | pass     |      58 | 58 future hours in the latest issue (need 48 for tonight and tomorrow night)                                                                                  |
 | OPFA    | schema_raw_metar                    | critical   | pass     |       0 | structure as agreed                                                                                                                                           |
 | OPFA    | duplicate_reports                   | warning    | pass     |       0 | repeated timestamps removed                                                                                                                                   |
 | OPFA    | unparseable_timestamps              | warning    | pass     |       0 | rows dropped                                                                                                                                                  |
@@ -107,8 +109,8 @@ None.
 | OPFA    | stuck_low_visibility                | warning    | pass     |       0 | 24+ identical reports below 1000 m with no fog code; 0 more accepted as persistent fog (FG/BR reported)                                                       |
 | OPFA    | reporting_interval_change           | warning    | warn     |       1 | 2022-23: 60 min, 2023-24: 60 min, 2024-25: 60 min, 2025-26: 30 min, 2026-27: 30 min; frequency changed, so fog counts are not fully comparable across seasons |
 | OPFA    | thin_nights                         | warning    | pass     |      15 | 1.9% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)                                                                    |
-| OPFA    | peak_fog_hours_missing              | warning    | warn     |     318 | 41.6% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there                                               |
-| OPFA    | recent_coverage                     | warning    | pass     |     100 | 100% of hours reported in the 7 days to 2026-11-21 04:00                                                                                                      |
+| OPFA    | peak_fog_hours_missing              | warning    | warn     |     318 | 40.9% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there                                               |
+| OPFA    | recent_coverage                     | warning    | pass     |     100 | 100% of hours reported in the 7 days to 2026-12-04 01:00                                                                                                      |
 | OPFA    | range_fc_temp_c                     | warning    | pass     |       0 | outside -15-55; set to missing                                                                                                                                |
 | OPFA    | range_fc_rh                         | warning    | pass     |       0 | outside 0-100; set to missing                                                                                                                                 |
 | OPFA    | range_fc_dewpoint_c                 | warning    | pass     |       0 | outside -40-40; set to missing                                                                                                                                |
@@ -117,7 +119,7 @@ None.
 | OPFA    | range_fc_visibility_m               | warning    | pass     |       0 | outside 0-100000; set to missing                                                                                                                              |
 | OPFA    | range_pm25                          | warning    | pass     |       0 | outside 0-1500; set to missing                                                                                                                                |
 | OPFA    | forecast_dewpoint_above_temperature | warning    | pass     |       0 | set to missing                                                                                                                                                |
-| OPFA    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-11-20                                                                                                               |
+| OPFA    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-12-03                                                                                                               |
 | OPFA    | forecast_nulls_fc_temp_c            | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPFA    | forecast_nulls_fc_rh                | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPFA    | forecast_nulls_fc_dewpoint_c        | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
@@ -125,6 +127,7 @@ None.
 | OPFA    | forecast_nulls_fc_cloud_pct         | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPFA    | forecast_nulls_fc_visibility_m      | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPFA    | forecast_nulls_pm25                 | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
+| OPFA    | live_forecast_horizon               | warning    | pass     |      58 | 58 future hours in the latest issue (need 48 for tonight and tomorrow night)                                                                                  |
 | OPMT    | schema_raw_metar                    | critical   | pass     |       0 | structure as agreed                                                                                                                                           |
 | OPMT    | duplicate_reports                   | warning    | pass     |       0 | repeated timestamps removed                                                                                                                                   |
 | OPMT    | unparseable_timestamps              | warning    | pass     |       0 | rows dropped                                                                                                                                                  |
@@ -139,8 +142,8 @@ None.
 | OPMT    | stuck_low_visibility                | warning    | pass     |       0 | 24+ identical reports below 1000 m with no fog code; 31 more accepted as persistent fog (FG/BR reported)                                                      |
 | OPMT    | reporting_interval_change           | warning    | pass     |       0 | 2022-23: 30 min, 2023-24: 30 min, 2024-25: 30 min, 2025-26: 30 min, 2026-27: 30 min                                                                           |
 | OPMT    | thin_nights                         | warning    | pass     |       0 | 0.0% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)                                                                    |
-| OPMT    | peak_fog_hours_missing              | warning    | pass     |       9 | 1.2% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there                                                |
-| OPMT    | recent_coverage                     | warning    | pass     |     100 | 100% of hours reported in the 7 days to 2026-11-21 04:00                                                                                                      |
+| OPMT    | peak_fog_hours_missing              | warning    | pass     |       9 | 1.1% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there                                                |
+| OPMT    | recent_coverage                     | warning    | pass     |     100 | 100% of hours reported in the 7 days to 2026-12-04 01:00                                                                                                      |
 | OPMT    | range_fc_temp_c                     | warning    | pass     |       0 | outside -15-55; set to missing                                                                                                                                |
 | OPMT    | range_fc_rh                         | warning    | pass     |       0 | outside 0-100; set to missing                                                                                                                                 |
 | OPMT    | range_fc_dewpoint_c                 | warning    | pass     |       0 | outside -40-40; set to missing                                                                                                                                |
@@ -149,7 +152,7 @@ None.
 | OPMT    | range_fc_visibility_m               | warning    | pass     |       0 | outside 0-100000; set to missing                                                                                                                              |
 | OPMT    | range_pm25                          | warning    | pass     |       0 | outside 0-1500; set to missing                                                                                                                                |
 | OPMT    | forecast_dewpoint_above_temperature | warning    | pass     |       0 | set to missing                                                                                                                                                |
-| OPMT    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-11-20                                                                                                               |
+| OPMT    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-12-03                                                                                                               |
 | OPMT    | forecast_nulls_fc_temp_c            | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPMT    | forecast_nulls_fc_rh                | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPMT    | forecast_nulls_fc_dewpoint_c        | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
@@ -157,6 +160,7 @@ None.
 | OPMT    | forecast_nulls_fc_cloud_pct         | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPMT    | forecast_nulls_fc_visibility_m      | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPMT    | forecast_nulls_pm25                 | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
+| OPMT    | live_forecast_horizon               | warning    | pass     |      58 | 58 future hours in the latest issue (need 48 for tonight and tomorrow night)                                                                                  |
 | OPST    | schema_raw_metar                    | critical   | pass     |       0 | structure as agreed                                                                                                                                           |
 | OPST    | duplicate_reports                   | warning    | pass     |       0 | repeated timestamps removed                                                                                                                                   |
 | OPST    | unparseable_timestamps              | warning    | pass     |       0 | rows dropped                                                                                                                                                  |
@@ -172,7 +176,7 @@ None.
 | OPST    | reporting_interval_change           | warning    | warn     |       1 | 2022-23: 60 min, 2023-24: 60 min, 2024-25: 60 min, 2025-26: 30 min, 2026-27: 30 min; frequency changed, so fog counts are not fully comparable across seasons |
 | OPST    | thin_nights                         | warning    | pass     |       0 | 0.0% of fog-season nights have fewer than 6 reported hours (no fog label for those nights)                                                                    |
 | OPST    | peak_fog_hours_missing              | warning    | pass     |       3 | 0.4% of labelled fog-season nights miss 2+ of the peak fog hours (02:00-06:59); fog may be under-counted there                                                |
-| OPST    | recent_coverage                     | warning    | pass     |     100 | 100% of hours reported in the 7 days to 2026-11-21 04:00                                                                                                      |
+| OPST    | recent_coverage                     | warning    | pass     |     100 | 100% of hours reported in the 7 days to 2026-12-04 01:00                                                                                                      |
 | OPST    | range_fc_temp_c                     | warning    | pass     |       0 | outside -15-55; set to missing                                                                                                                                |
 | OPST    | range_fc_rh                         | warning    | pass     |       0 | outside 0-100; set to missing                                                                                                                                 |
 | OPST    | range_fc_dewpoint_c                 | warning    | pass     |       0 | outside -40-40; set to missing                                                                                                                                |
@@ -181,7 +185,7 @@ None.
 | OPST    | range_fc_visibility_m               | warning    | pass     |       0 | outside 0-100000; set to missing                                                                                                                              |
 | OPST    | range_pm25                          | warning    | pass     |       0 | outside 0-1500; set to missing                                                                                                                                |
 | OPST    | forecast_dewpoint_above_temperature | warning    | pass     |       0 | set to missing                                                                                                                                                |
-| OPST    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-11-20                                                                                                               |
+| OPST    | forecast_missing_hours              | warning    | pass     |       0 | hours missing between 2022-10-01 and 2026-12-03                                                                                                               |
 | OPST    | forecast_nulls_fc_temp_c            | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPST    | forecast_nulls_fc_rh                | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPST    | forecast_nulls_fc_dewpoint_c        | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
@@ -189,5 +193,6 @@ None.
 | OPST    | forecast_nulls_fc_cloud_pct         | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPST    | forecast_nulls_fc_visibility_m      | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
 | OPST    | forecast_nulls_pm25                 | warning    | pass     |       0 | 0.0% missing                                                                                                                                                  |
+| OPST    | live_forecast_horizon               | warning    | pass     |      58 | 58 future hours in the latest issue (need 48 for tonight and tomorrow night)                                                                                  |
 | all     | schema_hourly_contract              | critical   | pass     |       0 | structure as agreed                                                                                                                                           |
 | all     | schema_forecast_contract            | critical   | pass     |       0 | structure as agreed                                                                                                                                           |
