@@ -110,6 +110,8 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:50
 Hammas
 Day-by-day tasks are in section 6 of the [plan](docs/implementation_plan.md).
 
+Test Line by Anas
+
 ---
 
 ## Ground rules
