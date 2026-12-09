@@ -107,7 +107,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:50
 | 3. MLOps | MLflow, CI/CD, promotion gate, feedback loop, rollback |
 | 4. Backend | Modules 4–5 (built). Next: confirm alternative roads, Dockerfile, help with the dashboard |
 | 5. Deployment | Module 6: dashboard; Docker, AWS, Prometheus/Grafana |
-
+Hammas
 Day-by-day tasks are in section 6 of the [plan](docs/implementation_plan.md).
 
 ---
