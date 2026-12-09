@@ -1,0 +1,6 @@
+
+venv/
+.git/
+.dvc/config.local
+__pycache__/
+*.pyc
