@@ -28,7 +28,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -38,7 +38,7 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -50,7 +50,7 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0                 # scan the whole history, not just the latest commit
       - name: Leaked secrets (gitleaks)
@@ -76,7 +76,7 @@ jobs:
       HAS_AWS: ${{ secrets.AWS_ACCESS_KEY_ID != '' }}
       MLFLOW_DISABLE_AGENT_HINT: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Skip when S3 credentials aren't available (e.g. pull requests from forks)
         if: env.HAS_AWS != 'true'
         run: echo "::notice::AWS secrets not set; the model gate was skipped. Add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in the repo's Actions secrets."
