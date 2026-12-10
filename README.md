@@ -21,6 +21,7 @@ It learns from hourly visibility reports at five airports (Lahore, Islamabad, Fa
 | ✅ **Modules 4–5 built:** advice per motorway section in PKR with reasons, served by a FastAPI service | |
 | ✅ **Feedback loop built:** daily forecast log, morning scoring, monitoring, scheduled retraining with a gate, promotion and rollback, replay of last winter (44 tests in total) | |
 | ✅ **CI and security:** lint, tests on locked versions, secret/dependency/code scans, model gate in GitHub Actions | |
+| ✅ **Monitoring:** Prometheus + Grafana dashboard (service, data, model, PKR) and 10 alerts (48 tests in total) | |
 
 ### Key findings so far
 - **Data:** 4 years (Oct 2022 – Nov 2026) for 5 airports. Under 0.2% of values missing, and no gaps at all in the weather and smog data.
@@ -57,7 +58,7 @@ Full guide: [docs/data_versioning.md](docs/data_versioning.md).
 ```bash
 python -m pytest -q
 ```
-Expect `44 passed`.
+Expect `48 passed`.
 
 **4. Rebuild or update the data** (optional)
 ```bash
@@ -89,6 +90,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:50
 | `ml/models/`, `ml/evaluation/` | The five fog experiments, calibration, and scores |
 | `ml/advice/` | Motorway risk, PKR advice, messages and reasons (Module 4) |
 | `backend/` | The SmogReady API (FastAPI, Module 5) |
+| `monitoring/` | Prometheus, alert rules and the Grafana dashboard ([guide](docs/monitoring.md)) |
 | `ml/feedback/` | The MLOps feedback loop: scoring, monitoring, retraining, promotion, rollback |
 | `pipelines/` | Commands you run: `ingest`, `validate`, `import_snapshot`, `build_features`, `train`, `evaluate`, `feedback`, `flows` (scheduling) |
 | `data/registry/` | The airports (`stations.csv`) and motorway sections (`corridors.yaml`) |
