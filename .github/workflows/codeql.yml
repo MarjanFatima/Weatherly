@@ -1,0 +1,30 @@
+# CodeQL: GitHub's deep static analysis for security bugs (follows how data flows through the code).
+# Runs on pull requests, pushes to main and weekly. Findings appear under the repo's Security tab → Code scanning.
+name: codeql
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"        # Mondays 08:17 Pakistan time, to catch newly published issues
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write    # needed to upload results to the Security tab
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: python
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:python"
