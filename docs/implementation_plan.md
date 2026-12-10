@@ -240,7 +240,9 @@ Register the selected pipeline (feature builder + LightGBM models + calibrators)
 
 For the prototype, add a manual approval step in GitHub Actions before production.
 
-### E. Monitoring
+### E. Monitoring ✅ built (see `docs/monitoring.md`)
+
+*As built:* the API's `/metrics` also carries data freshness, live skill, PKR saved, drift, model age and retraining decisions (from the feedback loop), so one Grafana dashboard and 10 Prometheus alerts cover service, data, model and business. Drift uses PSI from the feedback loop instead of Evidently.
 
 | Application monitoring | ML monitoring |
 | --- | --- |
@@ -345,7 +347,7 @@ Folders that exist today are marked ✅; the rest are added as each module is bu
 ```text
 Weatherly/
 ├── README.md                 ✅
-├── docs/                     ✅ implementation plan, Module 1–5 guides, data versioning, feedback loop, CI/security
+├── docs/                     ✅ implementation plan, Module 1–5 guides, data versioning, feedback loop, CI/security, monitoring
 ├── feasibility/              ✅ prototype script and results
 ├── data/registry/            ✅ stations.csv, corridors.yaml
 ├── ml/
@@ -360,7 +362,7 @@ Weatherly/
 ├── ml/advice/                ✅ corridor risk, PKR advice, messages, reasons
 ├── ml/feedback/              ✅ forecast log, scoring, monitoring, drift, retraining, promotion, rollback
 ├── frontend/                 Streamlit: app.py, pages/, components/
-├── monitoring/               prometheus.yml, grafana/
+├── monitoring/               ✅ Prometheus config + alerts, Grafana dashboard, docker-compose
 ├── tests/                    ✅ ingestion, validation, features incl. leakage, models, business, API
 ├── .github/workflows/        ✅ tests on every push
 ├── dvc.yaml, params.yaml     ✅ pipeline: validate → features → train → evaluate (gate)
@@ -452,7 +454,7 @@ These are future extensions. The system makes no claim about conditions between 
 - [ ] CI/CD with GitHub Actions *(CI done: lint, tests, security, model gate; deployment (CD) with the AWS step)*
 - [x] Promotion gate (approve and reject demonstrated) *(in CI and in the feedback loop; a rejection shows in the replay)*
 - [ ] AWS deployment
-- [ ] Prometheus and Grafana with service and ML metrics
+- [x] Prometheus and Grafana with service and ML metrics *(local stack + 10 alerts; moves to the server with deployment; see docs/monitoring.md)*
 - [x] Nightly scoring, drift detection and retraining *(Prefect: daily_forecast 15:05, morning_feedback 10:30)*
 - [x] Feedback loop demonstrated in replay
 - [x] Rollback demonstrated *(`pipelines.feedback rollback`; tested for MLflow and local models)*

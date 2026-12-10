@@ -8,7 +8,8 @@ Endpoints
   GET  /forecast/corridors             advice per motorway section, with ready-made messages and reasons
   GET  /route-advice                   advice for one motorway section and night
   GET  /scorecard                      replay of the advice over past nights, in PKR
-  GET  /metrics                        Prometheus metrics (requests, latency, advice given, model version)
+  GET  /metrics                        Prometheus metrics: requests, latency, advice, model version, plus data
+                                       freshness, live skill, PKR saved, drift and retraining (ml_metrics.py)
   GET  /monitoring                     latest live monitoring: skill, PKR scorecard, drift, retrain decision
   POST /admin/reload-model             reload the champion after a promotion or rollback (no redeploy)
 Dates are issue days (forecasts are issued at 3pm Pakistan time); default = today.
@@ -21,8 +22,9 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, REGISTRY, Counter, Gauge, Histogram, generate_latest
 
+from backend.ml_metrics import SmogReadyCollector
 from backend.schemas import CorridorAdvice, CorridorsResponse, Health, Scorecard, StationForecast, StationsResponse
 from backend.service import ForecastService, today_karachi
 from ml.advice.messages import LANGUAGES
@@ -33,6 +35,10 @@ ADVICE = Counter("smogready_advice_total", "Advice given", ["corridor", "horizon
 FOG_CHANCE = Gauge("smogready_corridor_fog_probability", "Latest fog chance served", ["corridor", "horizon"])
 MODEL_VERSION = Gauge("smogready_model_info", "Loaded model (value 1)", ["horizon", "source", "version", "experiment"])
 MISSING = Counter("smogready_missing_inputs_total", "Requests with no input data for the day")
+try:
+    REGISTRY.register(SmogReadyCollector())       # data, model, business and MLOps numbers (see ml_metrics.py)
+except ValueError:                               # already registered (e.g. module reloaded in tests)
+    pass
 
 app = FastAPI(title="SmogReady API", version="1.0",
               description="Dense-fog risk and send / hold-or-reroute advice for Punjab motorways.")

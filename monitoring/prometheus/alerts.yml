@@ -1,0 +1,80 @@
+# SmogReady alert rules. Prometheus shows them under Alerts; Grafana shows them on the dashboard.
+# Severity: critical = dispatchers would get wrong or no advice; warning = needs a look today.
+groups:
+  - name: service
+    rules:
+      - alert: ApiDown
+        expr: up{job="smogready-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "SmogReady API is not responding"
+          description: "Prometheus could not reach /metrics for 2 minutes. Dispatchers get no advice."
+      - alert: ApiSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(smogready_request_seconds_bucket[5m]))) > 2
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "API is slow (95% of requests take over 2 s)"
+      - alert: ApiErrors
+        expr: (sum(rate(smogready_requests_total{status=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(smogready_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "More than 5% of API requests are failing"
+
+  - name: data
+    rules:
+      - alert: AirportDataStale
+        expr: smogready_data_age_hours > 3
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "No new reports from {{ $labels.station }} for {{ $value | humanize }} hours"
+          description: "Hourly downloads may be failing, or the airport stopped reporting. Forecasts lose accuracy."
+      - alert: IngestFailing
+        expr: smogready_ingest_error == 1
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "Downloads for {{ $labels.source }} / {{ $labels.station }} are failing"
+
+  - name: daily-jobs
+    rules:
+      - alert: ForecastMissing
+        # the 3pm forecast should be at most ~24 h old; 25.5 h allows for a slow run
+        expr: time() - smogready_last_run_timestamp_seconds{task="forecast"} > 25.5 * 3600
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: "Today's 3pm forecast has not run"
+          description: "Dispatchers are seeing yesterday's advice. Check the daily_forecast job in Prefect."
+      - alert: MorningCheckMissing
+        expr: time() - smogready_last_run_timestamp_seconds{task="morning_check"} > 2 * 86400
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "The morning feedback check has not run for 2 days"
+
+  - name: model
+    rules:
+      - alert: ModelSkillLow
+        expr: smogready_live_skill < 0.10 and smogready_live_scored_nights >= 60
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "Live skill for {{ $labels.horizon }} is {{ $value | humanize }} (below +0.10)"
+          description: "The model is barely better than the usual fog rate. The feedback loop should retrain."
+      - alert: RetrainRecommended
+        expr: smogready_retrain_recommended == 1
+        for: 6h
+        labels: {severity: info}
+        annotations:
+          summary: "The morning check recommends retraining (scheduled or skill drop)"
+      - alert: InputDrift
+        expr: smogready_drift_warning == 1
+        for: 1d
+        labels: {severity: info}
+        annotations:
+          summary: "Model inputs differ from the same months of the training years"
+          description: "Check the weather and smog data sources (PSI per input on the dashboard)."
