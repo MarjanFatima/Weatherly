@@ -5,7 +5,6 @@ LightGBM: the model's own per-row feature contributions. Either way the top 3 be
 """
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 # feature -> (phrase when the value is high, phrase when it is low)

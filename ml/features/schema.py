@@ -4,7 +4,7 @@ from __future__ import annotations
 import pandera.pandas as pa
 from pandera.pandas import Check, Column
 
-from ml.features.builder import CALENDAR, FORECAST, OBS, RECENT
+from ml.features.builder import FORECAST, OBS, RECENT
 from ml.features.labels import STATUSES
 
 

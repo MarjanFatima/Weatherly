@@ -26,7 +26,7 @@ import yaml
 
 from ml.config import FOG_SEASON_MONTHS, ROOT, paths
 from ml.evaluation import metrics
-from ml.feedback.loop import append_log, monitoring_params, read_log
+from ml.feedback.loop import append_log, monitoring_params
 from ml.models.trainer import train_experiment, tune
 
 
@@ -119,7 +119,7 @@ def promote(model, h: int, use_mlflow=None, reason: str = "", models_dir: Path |
         from ml.feedback.loop import feedback_dir
         tmp = feedback_dir() / f"challenger_h{h}.joblib"
         joblib.dump(model, tmp)
-        with mlflow.start_run(run_name=f"retrain {model.name}") as run:
+        with mlflow.start_run(run_name=f"retrain {model.name}"):
             mlflow.set_tags({"stage": "retrain", "horizon": h, "experiment": model.name, "reason": reason})
             mlflow.log_params({"train_end": model.info.get("train_end"), "threshold": model.threshold})
             info = mlflow.pyfunc.log_model(name="model", python_model=FogPyfunc(), artifacts={"fog_model": str(tmp)},

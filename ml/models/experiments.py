@@ -101,7 +101,9 @@ class Logistic(_Learner):
             ("num", Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True)),
                               ("scale", StandardScaler())]), numeric),
             ("station", OneHotEncoder(handle_unknown="ignore"), ["station_code"])])
-        self.model_ = Pipeline([("pre", pre), ("lr", LogisticRegression(C=C, max_iter=2000))])
+        # scikit-learn 1.10 renamed C to alpha (= 1/C, same model); support both versions
+        strength = {"alpha": 1.0 / C} if "alpha" in LogisticRegression().get_params() else {"C": C}
+        self.model_ = Pipeline([("pre", pre), ("lr", LogisticRegression(max_iter=2000, **strength))])
 
     def _weights(self, w):
         return {} if w is None else {"lr__sample_weight": np.asarray(w)}

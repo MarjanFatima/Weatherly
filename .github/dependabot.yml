@@ -1,0 +1,9 @@
+# Keeps the GitHub Actions used in CI up to date (weekly). Python package security fixes come from
+# "Dependabot security updates" (repo Settings → Code security), and requirements-lock.txt is refreshed with uv.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3

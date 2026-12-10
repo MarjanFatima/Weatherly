@@ -345,7 +345,7 @@ Folders that exist today are marked ✅; the rest are added as each module is bu
 ```text
 Weatherly/
 ├── README.md                 ✅
-├── docs/                     ✅ implementation plan, Module 1–5 guides, data versioning, feedback loop
+├── docs/                     ✅ implementation plan, Module 1–5 guides, data versioning, feedback loop, CI/security
 ├── feasibility/              ✅ prototype script and results
 ├── data/registry/            ✅ stations.csv, corridors.yaml
 ├── ml/
@@ -448,9 +448,9 @@ These are future extensions. The system makes no claim about conditions between 
 - [x] DVC-versioned data snapshots *(data-v1, stored in S3)*
 - [x] MLflow experiment tracking *(local; shared server at deployment)*
 - [x] MLflow model registry with champion and challenger aliases
-- [ ] Automated evaluation in CI
-- [ ] CI/CD with GitHub Actions *(tests run on every push; deployment still to do)*
-- [ ] Promotion gate (approve and reject demonstrated) *(criteria and `pipelines.evaluate` built; CI wiring to do)*
+- [x] Automated evaluation in CI *(model-gate job: dvc pull, dvc repro, promotion gate; see docs/ci_security.md)*
+- [ ] CI/CD with GitHub Actions *(CI done: lint, tests, security, model gate; deployment (CD) with the AWS step)*
+- [x] Promotion gate (approve and reject demonstrated) *(in CI and in the feedback loop; a rejection shows in the replay)*
 - [ ] AWS deployment
 - [ ] Prometheus and Grafana with service and ML metrics
 - [x] Nightly scoring, drift detection and retraining *(Prefect: daily_forecast 15:05, morning_feedback 10:30)*
