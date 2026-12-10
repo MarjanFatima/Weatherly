@@ -45,3 +45,16 @@ acceptance:
   min_airport_fog_nights: 10     # ... judged only where the test winter had enough fog nights to tell
                                  # (added after the first run: Islamabad had 5, too few to judge; still reported)
   min_savings_vs_always_send: 0.30   # saves at least 30% of the fog cost of always sending
+
+# MLOps feedback loop: when to retrain, and the gate a retrained model must pass to replace the champion.
+monitoring:
+  window_days: 30                # rolling window for live scores and drift
+  min_scored: 60                 # airport-nights needed before judging live performance (per horizon)
+  min_live_skill: 0.10           # retrain if live skill vs climatology (same nights) falls below this
+  psi_alert: 0.25                # an input "has shifted" when its PSI vs the same months of training exceeds this ...
+  psi_min_features: 2            # ... and a drift WARNING is raised when at least this many have shifted
+  psi_features: [fc_rh_mean, fc_dewpoint_dep_min_c, fc_pm25_mean, fc_wind_mean_kmh, obs_rh, obs_dewpoint_dep_c]
+  max_model_age_days: 60         # scheduled retrain: when the training data ends more than this many days ago
+  holdout_days: 30               # recent nights kept aside to compare challenger vs champion
+  promotion_tolerance: 0.02      # challenger may be at most 2% worse in Brier (noise) and still be promoted
+  retrain_cooldown_days: 14      # don't retrain again within this many days

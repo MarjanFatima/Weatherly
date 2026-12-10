@@ -9,6 +9,7 @@ Endpoints
   GET  /route-advice                   advice for one motorway section and night
   GET  /scorecard                      replay of the advice over past nights, in PKR
   GET  /metrics                        Prometheus metrics (requests, latency, advice given, model version)
+  GET  /monitoring                     latest live monitoring: skill, PKR scorecard, drift, retrain decision
   POST /admin/reload-model             reload the champion after a promotion or rollback (no redeploy)
 Dates are issue days (forecasts are issued at 3pm Pakistan time); default = today.
 """
@@ -126,6 +127,18 @@ def scorecard(start: Date = Date(2025, 11, 1), end: Date = Date(2026, 2, 28)):
     if end < start:
         raise HTTPException(400, "end must be on or after start")
     return service().scorecard(start, end)
+
+
+@app.get("/monitoring")
+def monitoring():
+    import json
+
+    from ml.feedback.loop import feedback_dir
+    f = feedback_dir() / "live_monitoring.json"
+    if not f.exists():
+        raise HTTPException(404, "no monitoring report yet; it is written by the morning feedback job "
+                                 "(python -m pipelines.feedback morning)")
+    return json.loads(f.read_text())
 
 
 @app.post("/admin/reload-model")

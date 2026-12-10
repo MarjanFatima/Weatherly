@@ -253,7 +253,9 @@ For the prototype, add a manual approval step in GitHub Actions before productio
 
 Prometheus and Grafana handle service metrics. A daily scoring job computes the ML metrics at 10am and exposes them to Prometheus, so both appear on one Grafana dashboard.
 
-### F. Feedback loop
+### F. Feedback loop ✅ built (see `docs/feedback_loop.md`)
+
+*As built:* drift is measured with PSI against the same months of the training years (lighter than Evidently) and raises a **warning**; retraining is triggered by live skill vs climatology falling below +0.10 or by a 60-day schedule. Raw Brier was replaced by skill because it rises in foggy months even when the model is fine. Retrained challengers are judged on the most recent 30 days. The replay over Nov 2025 – Feb 2026 shows scheduled retrains, promotions and a rejection.
 
 1. **Score:** at 10am, compare last night's forecasts with what the airports reported.
 2. **Detect:** raise an alert if the rolling 14-night Brier score exceeds 1.25× the validation score, calibration drifts beyond a set limit, Evidently reports feature drift, or an airport stops reporting at night.
@@ -343,7 +345,7 @@ Folders that exist today are marked ✅; the rest are added as each module is bu
 ```text
 Weatherly/
 ├── README.md                 ✅
-├── docs/                     ✅ implementation plan, Module 1–5 guides, data versioning
+├── docs/                     ✅ implementation plan, Module 1–5 guides, data versioning, feedback loop
 ├── feasibility/              ✅ prototype script and results
 ├── data/registry/            ✅ stations.csv, corridors.yaml
 ├── ml/
@@ -356,6 +358,7 @@ Weatherly/
 │                                (later: evaluate, score_nightly, detect_drift, promote, replay)
 ├── backend/                  ✅ FastAPI: main.py, service.py, schemas.py
 ├── ml/advice/                ✅ corridor risk, PKR advice, messages, reasons
+├── ml/feedback/              ✅ forecast log, scoring, monitoring, drift, retraining, promotion, rollback
 ├── frontend/                 Streamlit: app.py, pages/, components/
 ├── monitoring/               prometheus.yml, grafana/
 ├── tests/                    ✅ ingestion, validation, features incl. leakage, models, business, API
@@ -437,7 +440,7 @@ These are future extensions. The system makes no claim about conditions between 
 - [x] Five fog-forecasting experiments per horizon
 - [ ] Calibrated probabilities and customer alert thresholds *(calibration and default threshold done; customer thresholds in Module 4)*
 - [x] Route advice and forecast explanations
-- [ ] FastAPI service and replay engine *(API done; replay with retraining in the feedback loop)*
+- [x] FastAPI service and replay engine *(`python -m pipelines.feedback replay`)*
 - [ ] Streamlit dashboard: corridor board, route planner, scorecard, settings
 
 ### MLOps infrastructure
@@ -450,9 +453,9 @@ These are future extensions. The system makes no claim about conditions between 
 - [ ] Promotion gate (approve and reject demonstrated) *(criteria and `pipelines.evaluate` built; CI wiring to do)*
 - [ ] AWS deployment
 - [ ] Prometheus and Grafana with service and ML metrics
-- [ ] Nightly scoring, drift detection and retraining
-- [ ] Feedback loop demonstrated in replay
-- [ ] Rollback demonstrated
+- [x] Nightly scoring, drift detection and retraining *(Prefect: daily_forecast 15:05, morning_feedback 10:30)*
+- [x] Feedback loop demonstrated in replay
+- [x] Rollback demonstrated *(`pipelines.feedback rollback`; tested for MLflow and local models)*
 
 ### Documentation
 
