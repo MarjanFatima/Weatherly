@@ -1,6 +1,6 @@
-# SmogReady — Module 1: Data ingestion and validation
+# RastaClear — Module 1: Data ingestion and validation
 
-Module 1 turns public data into a checked, versioned hourly dataset that the rest of SmogReady reads:
+Module 1 turns public data into a checked, versioned hourly dataset that the rest of RastaClear reads:
 
 ```
 Sources ──► Ingest ──► Raw store ──► Validate ──► Validated data + report ──► Module 2 (features)

@@ -1,4 +1,4 @@
-# SmogReady alert rules. Prometheus shows them under Alerts; Grafana shows them on the dashboard.
+# RastaClear alert rules. Prometheus shows them under Alerts; Grafana shows them on the dashboard.
 # Severity: critical = dispatchers would get wrong or no advice; warning = needs a look today.
 groups:
   - name: service
@@ -8,7 +8,7 @@ groups:
         for: 2m
         labels: {severity: critical}
         annotations:
-          summary: "SmogReady API is not responding"
+          summary: "RastaClear API is not responding"
           description: "Prometheus could not reach /metrics for 2 minutes. Dispatchers get no advice."
       - alert: ApiSlow
         expr: histogram_quantile(0.95, sum by (le) (rate(smogready_request_seconds_bucket[5m]))) > 2

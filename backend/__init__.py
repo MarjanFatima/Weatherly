@@ -1,1 +1,1 @@
-"""Module 5: the SmogReady API (FastAPI)."""
+"""Module 5: the RastaClear API (FastAPI)."""

@@ -1,4 +1,4 @@
-# Motorway sections SmogReady advises on. A section's fog chance = the highest of its airports'
+# Motorway sections RastaClear advises on. A section's fog chance = the highest of its airports'
 # (a motorway closes if fog hits any part of it).
 #
 # confidence: how well the airports cover the section

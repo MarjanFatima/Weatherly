@@ -1,4 +1,4 @@
-"""Settings for SmogReady Module 1 (ingestion and validation).
+"""Settings for RastaClear Module 1 (ingestion and validation).
 
 Paths default to the repository's data/ folder. Set SMOGREADY_DATA to use another
 folder (tests do this). Thresholds come from the data-quality profile of snapshot v1.
