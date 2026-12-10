@@ -1,0 +1,124 @@
+# CI for SmogReady: every pull request and every push to main.
+#   lint        quick check for broken code (syntax errors, undefined names, unused imports)
+#   tests       all tests, on the exact package versions in requirements-lock.txt
+#   security    leaked secrets (gitleaks), vulnerable packages (pip-audit), risky code (bandit)
+#   model-gate  pulls data-v1 and the models from S3, reproduces the DVC pipeline and runs the
+#               promotion gate (pipelines.evaluate): a model that misses the acceptance criteria fails the build
+# Deployment to AWS will be added as a separate workflow once the server exists.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MLFLOW_DISABLE_TELEMETRY: "true"     # no usage data sent to MLflow's servers
+  DO_NOT_TRACK: "1"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.16.9
+      - run: ruff check --select E9,F63,F7,F82,F401,F841 --output-format github .
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install -r requirements-lock.txt
+      - run: python -m pytest -q
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0                 # scan the whole history, not just the latest commit
+      - name: Leaked secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit==2.9.0 bandit==1.8.6
+      - name: Vulnerable packages (pip-audit)
+        # PYSEC-2026-2447 (diskcache, used inside DVC): needs an attacker who can already write to the local
+        # DVC cache folder; no fixed version exists yet. Accepted risk, reviewed Dec 2026. Remove when fixed.
+        run: pip-audit -r requirements-lock.txt --no-deps --disable-pip --ignore-vuln PYSEC-2026-2447
+      - name: Risky code patterns (bandit, medium and high only)
+        run: bandit -q -r ml backend pipelines -ll -ii
+
+  model-gate:
+    runs-on: ubuntu-latest
+    needs: tests
+    timeout-minutes: 30
+    env:
+      HAS_AWS: ${{ secrets.AWS_ACCESS_KEY_ID != '' }}
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip when S3 credentials aren't available (e.g. pull requests from forks)
+        if: env.HAS_AWS != 'true'
+        run: echo "::notice::AWS secrets not set; the model gate was skipped. Add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in the repo's Actions secrets."
+      - uses: actions/setup-python@v5
+        if: env.HAS_AWS == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - if: env.HAS_AWS == 'true'
+        run: pip install -r requirements-lock.txt
+      - name: Pull data-v1 and models from S3
+        if: env.HAS_AWS == 'true'
+        run: |
+          dvc remote modify --local shared access_key_id "${{ secrets.AWS_ACCESS_KEY_ID }}"
+          dvc remote modify --local shared secret_access_key "${{ secrets.AWS_SECRET_ACCESS_KEY }}"
+          dvc pull
+      - name: Reproduce the pipeline and run the promotion gate
+        if: env.HAS_AWS == 'true'
+        run: dvc repro          # re-runs only what changed; the evaluate stage fails if a criterion is not met
+      - name: Check the committed pipeline results are up to date
+        if: env.HAS_AWS == 'true'
+        run: |
+          if ! git diff --quiet dvc.lock; then
+            echo "::warning::dvc.lock changed when CI reproduced the pipeline. Run 'dvc repro', 'dvc push' and commit dvc.lock."
+            git diff --stat dvc.lock
+          fi
+      - name: Summary
+        if: always() && env.HAS_AWS == 'true'
+        run: |
+          {
+            echo "## Promotion gate"
+            grep -m1 "Verdict" reports/model_evaluation.md || echo "No evaluation report produced."
+            echo
+            sed -n '/## 7. Acceptance criteria/,/## 8/p' reports/model_evaluation.md | head -n -1
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && env.HAS_AWS == 'true'
+        with:
+          name: model-reports
+          path: |
+            reports/model_evaluation.md
+            reports/model_report.md
+            reports/business_metrics.json
+            reports/model_metrics.json

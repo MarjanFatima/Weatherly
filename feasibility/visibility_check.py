@@ -27,7 +27,6 @@ Downloads are cached in ./visibility_out/cache; results go to ./visibility_out/r
 from __future__ import annotations
 
 import argparse
-import sys
 import time
 from datetime import datetime
 from io import StringIO

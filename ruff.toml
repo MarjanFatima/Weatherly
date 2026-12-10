@@ -1,0 +1,2 @@
+# Lint settings (CI runs: ruff check --select E9,F63,F7,F82,F401,F841 .)
+extend-exclude = ["mlruns", "mlartifacts", "data", "models", "venv", ".venv"]

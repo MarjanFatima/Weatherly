@@ -20,6 +20,7 @@ It learns from hourly visibility reports at five airports (Lahore, Islamabad, Fa
 | ✅ **Model evaluation:** PKR cost replay of the test winter and acceptance criteria (the promotion gate) | |
 | ✅ **Modules 4–5 built:** advice per motorway section in PKR with reasons, served by a FastAPI service | |
 | ✅ **Feedback loop built:** daily forecast log, morning scoring, monitoring, scheduled retraining with a gate, promotion and rollback, replay of last winter (44 tests in total) | |
+| ✅ **CI and security:** lint, tests on locked versions, secret/dependency/code scans, model gate in GitHub Actions | |
 
 ### Key findings so far
 - **Data:** 4 years (Oct 2022 – Nov 2026) for 5 airports. Under 0.2% of values missing, and no gaps at all in the weather and smog data.
@@ -40,7 +41,7 @@ It learns from hourly visibility reports at five airports (Lahore, Islamabad, Fa
 ```bash
 python3.12 -m venv venv          # no python3.12? install it with: brew install python@3.12
 source venv/bin/activate          # Windows: venv\Scripts\activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-lock.txt     # exact versions, same as CI
 ```
 
 **2. Get the data with DVC.** The data isn't stored on GitHub. It lives in our private S3 bucket. Ask the team lead for the team's AWS access key (a .csv file, shared privately), then:
@@ -117,6 +118,7 @@ Test Line by Anas
 ---
 
 ## Ground rules
+- **Every change goes through a pull request;** it merges only when the four checks (lint, tests, security, model-gate) are green. See [docs/ci_security.md](docs/ci_security.md).
 - **Never commit data, API keys or `venv/`.** `.gitignore` already blocks the usual ones. Data is versioned with DVC: always `dvc push` before `git push`. AWS keys go only in `.dvc/config.local`.
 - **Work on a branch and open a pull request.** The tests must pass before merging.
 - **Run commands from the repo root** with `python -m …`, so the right Python is used.
