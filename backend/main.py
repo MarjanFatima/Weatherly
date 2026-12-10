@@ -1,4 +1,4 @@
-"""SmogReady API (Module 5).
+"""RastaClear API (Module 5).
 
   uvicorn backend.main:app --reload --port 8010     # then open http://127.0.0.1:8010 (redirects to /docs)
 
@@ -24,7 +24,7 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
 from prometheus_client import CONTENT_TYPE_LATEST, REGISTRY, Counter, Gauge, Histogram, generate_latest
 
-from backend.ml_metrics import SmogReadyCollector
+from backend.ml_metrics import RastaClearCollector
 from backend.schemas import CorridorAdvice, CorridorsResponse, Health, Scorecard, StationForecast, StationsResponse
 from backend.service import ForecastService, today_karachi
 from ml.advice.messages import LANGUAGES
@@ -36,11 +36,11 @@ FOG_CHANCE = Gauge("smogready_corridor_fog_probability", "Latest fog chance serv
 MODEL_VERSION = Gauge("smogready_model_info", "Loaded model (value 1)", ["horizon", "source", "version", "experiment"])
 MISSING = Counter("smogready_missing_inputs_total", "Requests with no input data for the day")
 try:
-    REGISTRY.register(SmogReadyCollector())       # data, model, business and MLOps numbers (see ml_metrics.py)
+    REGISTRY.register(RastaClearCollector())       # data, model, business and MLOps numbers (see ml_metrics.py)
 except ValueError:                               # already registered (e.g. module reloaded in tests)
     pass
 
-app = FastAPI(title="SmogReady API", version="1.0",
+app = FastAPI(title="RastaClear API", version="1.0",
               description="Dense-fog risk and send / hold-or-reroute advice for Punjab motorways.")
 _service: ForecastService | None = None
 

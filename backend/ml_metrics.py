@@ -52,7 +52,7 @@ def _last_time(csv_name: str, column: str):
     return pd.to_datetime(s, utc=True, format="mixed").max() if len(s) else None
 
 
-class SmogReadyCollector:
+class RastaClearCollector:
     def collect(self):
         try:
             yield from self._data()

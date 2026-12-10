@@ -1,34 +1,50 @@
-# Weatherly — SmogReady
+# RastaClear
 
-**SmogReady tells truck dispatchers, by 3pm each day, how likely dense fog is to close each Punjab motorway section tonight and tomorrow night**, so they can decide whether to send, hold or reroute their trucks.
+*Repository: Weatherly*
 
-It learns from hourly visibility reports at five airports (Lahore, Islamabad, Faisalabad, Multan, Sialkot), weather forecasts and smog data. Every morning, the airports' overnight reports show whether last night's forecast was right. That powers the project's MLOps loop: monitoring, drift detection, retraining and redeployment.
+**RastaClear tells truck dispatchers, by 3pm each day, how likely dense fog is to close each Punjab motorway section tonight and tomorrow night**, so they can decide whether to send their trucks, or hold or reroute them.
 
-📄 **Full plan:** [docs/implementation_plan.md](docs/implementation_plan.md) — architecture, roles, 10-day schedule, evaluation.
+It learns from hourly visibility reports at five airports (Lahore, Islamabad, Faisalabad, Multan, Sialkot), weather forecasts and smog data. Every morning, the airports' overnight reports show whether last night's forecast was right. That powers the project's MLOps loop: monitoring, drift detection, retraining, promotion and rollback.
+
+📄 **Full plan:** [docs/implementation_plan.md](docs/implementation_plan.md): architecture, roles, 10-day schedule, evaluation.
 
 ---
 
 ## Where we are
 
-| Done | Still to do |
-|---|---|
-| ✅ Feasibility tested: the data exists, is clean, and a first model beats simple baselines | Module 6: dispatcher dashboard |
-| ✅ **Module 1 built:** data download, validation, scheduling | Docker image for the API |
-| ✅ **Module 2 built:** labels, nightly datasets for tonight and tomorrow, leakage tests | |
-| ✅ **Data versioned with DVC** (`data-v1`), stored in Amazon S3 | Shared MLflow server, promotion gate |
-| ✅ **Module 3 built:** 5 experiments per horizon, tuned and calibrated, logged and registered in MLflow | CI/CD deployment, AWS server, monitoring, feedback loop |
-| ✅ **Model evaluation:** PKR cost replay of the test winter and acceptance criteria (the promotion gate) | |
-| ✅ **Modules 4–5 built:** advice per motorway section in PKR with reasons, served by a FastAPI service | |
-| ✅ **Feedback loop built:** daily forecast log, morning scoring, monitoring, scheduled retraining with a gate, promotion and rollback, replay of last winter (44 tests in total) | |
-| ✅ **CI and security:** lint, tests on locked versions, secret/dependency/code scans, model gate in GitHub Actions | |
-| ✅ **Monitoring:** Prometheus + Grafana dashboard (service, data, model, PKR) and 10 alerts (48 tests in total) | |
+**Built and running**
 
-### Key findings so far
+| Area | What's done |
+|---|---|
+| Data pipeline (Module 1) | Hourly airport reports and daily forecasts downloaded on a schedule (Prefect), every row checked (Pandera) |
+| Features (Module 2) | One row per airport-night, inputs known by 3pm, leakage tests |
+| Data versioning | DVC with Amazon S3; frozen `data-v1` |
+| Models (Module 3) | 5 experiments per horizon, tuned and calibrated, tracked and registered in MLflow |
+| Evaluation | PKR replay of the test winter and 5 acceptance criteria (the promotion gate) |
+| Advice and API (Modules 4–5) | Send or hold/reroute per motorway section, in PKR, with reasons; FastAPI service |
+| Feedback loop | Daily forecast log, morning scoring, monitoring, scheduled retraining behind a gate, promotion, rollback, replay of last winter |
+| CI and security | 5 checks on every pull request: lint, tests (locked versions), security scans, CodeQL, model gate |
+| Monitoring | Prometheus + Grafana dashboard (service, data, model, PKR) and 10 alerts |
+
+**Still to do**
+
+| Item | Status |
+|---|---|
+| Module 6: dispatcher dashboard | In progress |
+| Docker images for the API and dashboard | In progress (Hammas) |
+| AWS deployment: one EC2 server running the API, dashboard, Prefect, MLflow, Prometheus and Grafana | Next |
+| Continuous deployment: build, scan (Trivy) and deploy on every merge to `main`, with a health check and automatic rollback | Next, with deployment |
+| Shared MLflow server, on the deployment server | Next, with deployment |
+| Branch protection on `main`: the five checks become compulsory | Repo owner (Marjan) |
+| Live API security scan (OWASP ZAP) | After deployment |
+| Demo kit: bad-data demo script, run-sheet, backup recording | Before the presentation |
+| Urdu advice messages | Optional; needs a native speaker's review |
+
+### Key findings
 - **Data:** 4 years (Oct 2022 – Nov 2026) for 5 airports. Under 0.2% of values missing, and no gaps at all in the weather and smog data.
-- **Labels:** a night counts as dense fog when visibility falls to 200 m or less between 8pm and 9am. There are 7,520 labelled airport-nights, about 11% of fog-season nights.
-- **First results:** alert quality (CSI) of 0.54 vs. 0.45 for "same as last night" tonight, and 0.49 vs. 0.35 tomorrow night.
+- **Labels:** a night counts as dense fog when visibility falls to 200 m or less between 8pm and 9am. There are 7,520 labelled airport-nights; about 1 in 9 fog-season nights has dense fog.
 - **Models:** the selected model (logistic regression, calibrated) scores CSI 0.57 vs. 0.45 for "same as last night" tonight, and 0.54 vs. 0.35 tomorrow night. It catches 86% of fog nights. Details: [reports/model_report.md](reports/model_report.md).
-- **Business value:** over the test winter, following SmogReady's advice would have cut the cost of fog from PKR 6.4m to PKR 3.4m (46% less) vs. always sending trucks. Holding costs ~PKR 17,000 a night and getting stuck ~PKR 59,500. Details: [reports/model_evaluation.md](reports/model_evaluation.md).
+- **Business value:** over the test winter, following RastaClear's advice would have cut the cost of fog from PKR 6.4m to PKR 3.4m (46% less) vs. always sending trucks. Holding costs ~PKR 17,000 a night and getting stuck ~PKR 59,500. Details: [reports/model_evaluation.md](reports/model_evaluation.md).
 - **Weak spots:**
   - Lahore has about 50% false alarms.
   - Islamabad has too few fog nights to judge.
@@ -77,29 +93,38 @@ uvicorn backend.main:app --reload --port 8010         # open http://127.0.0.1:80
 mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:5000
 ```
 
+**7. Run the schedules and monitoring** (optional)
+```bash
+prefect server start                                       # Prefect UI on http://127.0.0.1:4200
+python -m pipelines.flows serve                            # in a second terminal: the four daily jobs
+docker compose -f monitoring/docker-compose.yml up -d      # Grafana on http://127.0.0.1:3000 (needs Docker Desktop)
+```
+Guides: [docs/feedback_loop.md](docs/feedback_loop.md) and [docs/monitoring.md](docs/monitoring.md).
+
 ---
 
 ## What's in this repo
 
 | Folder | What it is |
 |---|---|
-| `docs/` | The implementation plan, the Module 1–5 guides, data versioning and the feedback loop |
+| `docs/` | The implementation plan, the Module 1–5 guides, data versioning, the feedback loop, CI/security and monitoring |
 | `ml/ingestion/` | Downloads airport reports, weather forecasts and CAMS smog data |
 | `ml/validation/` | Data-quality checks (Pandera) and the validation report |
 | `ml/features/` | Fog labels and the feature builder shared by training and live forecasts |
-| `ml/models/`, `ml/evaluation/` | The five fog experiments, calibration, and scores |
+| `ml/models/`, `ml/evaluation/` | The five fog experiments, calibration, scores and the PKR cost model |
 | `ml/advice/` | Motorway risk, PKR advice, messages and reasons (Module 4) |
-| `backend/` | The SmogReady API (FastAPI, Module 5) |
-| `monitoring/` | Prometheus, alert rules and the Grafana dashboard ([guide](docs/monitoring.md)) |
 | `ml/feedback/` | The MLOps feedback loop: scoring, monitoring, retraining, promotion, rollback |
+| `backend/` | The RastaClear API (FastAPI, Module 5) |
+| `monitoring/` | Prometheus, alert rules and the Grafana dashboard |
 | `pipelines/` | Commands you run: `ingest`, `validate`, `import_snapshot`, `build_features`, `train`, `evaluate`, `feedback`, `flows` (scheduling) |
 | `data/registry/` | The airports (`stations.csv`) and motorway sections (`corridors.yaml`) |
-| `dvc.yaml`, `params.yaml` | The DVC pipeline (validate → features → train → evaluate) and its settings, incl. PKR costs |
-| `tests/` | Automated tests; they also run on GitHub on every push |
+| `dvc.yaml`, `params.yaml` | The DVC pipeline (validate → features → train → evaluate) and its settings, incl. PKR costs and retraining rules |
+| `tests/` | 48 automated tests; they also run on GitHub on every pull request |
+| `.github/workflows/` | CI (`ci.yml`) and CodeQL code scanning (`codeql.yml`) |
 | `feasibility/` | The prototype script and its results (reference only) |
 | `reports/` | Model results (`model_report.md`) and the evaluation with PKR costs and acceptance criteria (`model_evaluation.md`) |
 
-**The dashboard (Module 6) reads** the API: `/forecast/corridors` for the advice board and `/scorecard` for savings. See [docs/module4_5_api.md](docs/module4_5_api.md).
+**The dashboard (Module 6) reads** the API: `/forecast/corridors` for the advice board, `/scorecard` for savings and `/monitoring` for live model health. See [docs/module4_5_api.md](docs/module4_5_api.md).
 
 ---
 
@@ -107,22 +132,19 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:50
 
 | Role | Owns |
 |---|---|
-| 1. Data | Module 1 and DVC (built). Next: Sargodha station, replay data |
-| 2. ML | Modules 2–3 and evaluation (built). Next: help with MLflow logging and the promotion gate in CI |
-| 3. MLOps | MLflow, CI/CD, promotion gate, feedback loop, rollback |
-| 4. Backend | Modules 4–5 (built). Next: confirm alternative roads, Dockerfile, help with the dashboard |
-| 5. Deployment | Module 6: dashboard; Docker, AWS, Prometheus/Grafana |
-Hammas
-Day-by-day tasks are in section 6 of the [plan](docs/implementation_plan.md).
+| 1. Data | Module 1 and DVC (built). Next: Sargodha station, bad-data demo |
+| 2. ML | Modules 2–3 and evaluation (built) |
+| 3. MLOps | MLflow, CI, promotion gate, feedback loop, rollback, monitoring (built). Next: shared MLflow server, continuous deployment |
+| 4. Backend | Modules 4–5 (built). Next: confirm alternative roads, help with the dashboard |
+| 5. Deployment (Hammas) | Docker, AWS deployment; the dashboard (Module 6) with a teammate |
 
-Test Line by Anas
+Day-by-day tasks are in section 6 of the [plan](docs/implementation_plan.md).
 
 ---
 
 ## Ground rules
-- **Every change goes through a pull request;** it merges only when the four checks (lint, tests, security, model-gate) are green. See [docs/ci_security.md](docs/ci_security.md).
+- **Work on a branch and open a pull request.** It merges only when all five checks are green: lint, tests, security, CodeQL and the model gate. See [docs/ci_security.md](docs/ci_security.md).
 - **Never commit data, API keys or `venv/`.** `.gitignore` already blocks the usual ones. Data is versioned with DVC: always `dvc push` before `git push`. AWS keys go only in `.dvc/config.local`.
-- **Work on a branch and open a pull request.** The tests must pass before merging.
 - **Run commands from the repo root** with `python -m …`, so the right Python is used.
 - **Agree data formats before changing them.** Module 1's output columns are the contract other modules read.
 

@@ -1,6 +1,6 @@
 # Fog model results
 
-Data `data-v1` (fingerprint `e8b2f2ba4192`), code `e11a534`, uncertain nights: `drop`.
+Data `data-v1` (fingerprint `d6db87f0b9f2`), code `7af0773`, uncertain nights: `drop`.
 
 Model choice, calibration and alert thresholds use training-season cross-validation only. The test season (Nov 2025 – Feb 2026) is scored once.
 

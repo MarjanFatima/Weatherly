@@ -1,8 +1,8 @@
 {
   "lineage": {
-    "git_commit": "e11a534",
+    "git_commit": "7af0773",
     "data_version": "data-v1",
-    "validated_fingerprint": "e8b2f2ba4192",
+    "validated_fingerprint": "d6db87f0b9f2",
     "uncertain_rule": "drop"
   },
   "h1": {

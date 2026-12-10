@@ -5,17 +5,17 @@ stages:
     deps:
     - path: data/raw
       hash: md5
-      md5: e75ecfa8fe1ff98649a75cb5d43fd82a.dir
-      size: 43075902
-      nfiles: 20
+      md5: 77dc7d9d33f8d20e5b26f2ffcc042e83.dir
+      size: 43309570
+      nfiles: 30
     - path: data/registry/stations.csv
       hash: md5
       md5: 2e9eb48e649b4187779d1e70af9d2b68
       size: 485
     - path: ml/config.py
       hash: md5
-      md5: 4051e4931e5a052872a0b14ebf71a01b
-      size: 5755
+      md5: 5ffb6fbee93e618a45fc9737da50a308
+      size: 5756
     - path: ml/validation
       hash: md5
       md5: 3137bc29ab027a7de9a6893d8352d3d6.dir
@@ -28,25 +28,25 @@ stages:
     outs:
     - path: data/validated
       hash: md5
-      md5: cbb6051a1fc412c09088e9f9cea829ca.dir
-      size: 24043563
+      md5: 4b312b8b46bcbfb94e841d0e4d3145ed.dir
+      size: 24095552
       nfiles: 3
   features:
     cmd: python -m pipelines.build_features --rule drop
     deps:
     - path: data/validated
       hash: md5
-      md5: cbb6051a1fc412c09088e9f9cea829ca.dir
-      size: 24043563
+      md5: 4b312b8b46bcbfb94e841d0e4d3145ed.dir
+      size: 24095552
       nfiles: 3
     - path: ml/config.py
       hash: md5
-      md5: 4051e4931e5a052872a0b14ebf71a01b
-      size: 5755
+      md5: 5ffb6fbee93e618a45fc9737da50a308
+      size: 5756
     - path: ml/features
       hash: md5
-      md5: 7ee8e4d91ab75a21224a3b5da99ac793.dir
-      size: 12347
+      md5: c356a20c8dd032d03d23c6d938ec1521.dir
+      size: 12337
       nfiles: 4
     - path: pipelines/build_features.py
       hash: md5
@@ -58,31 +58,31 @@ stages:
     outs:
     - path: data/features/manifest.json
       hash: md5
-      md5: 24170c3f52a27b353a2d6b8fc67ee6f8
+      md5: b8e2072d5531f1aab562461ffea6535c
       size: 1373
     - path: data/features/nightly_h1.csv
       hash: md5
-      md5: 35e89867ff9188b43373dfaf7a5e3692
-      size: 2490923
+      md5: 8e85ec03aa5624297001f627709abd72
+      size: 2497013
     - path: data/features/nightly_h2.csv
       hash: md5
-      md5: 7b83ec4094799415a8503f0817bb105a
-      size: 2491603
+      md5: 938bd1a10d8eaef7ddd0ab35b7fa0352
+      size: 2497698
   train:
     cmd: python -m pipelines.train
     deps:
     - path: data/features/manifest.json
       hash: md5
-      md5: 24170c3f52a27b353a2d6b8fc67ee6f8
+      md5: b8e2072d5531f1aab562461ffea6535c
       size: 1373
     - path: data/features/nightly_h1.csv
       hash: md5
-      md5: 35e89867ff9188b43373dfaf7a5e3692
-      size: 2490923
+      md5: 8e85ec03aa5624297001f627709abd72
+      size: 2497013
     - path: data/features/nightly_h2.csv
       hash: md5
-      md5: 7b83ec4094799415a8503f0817bb105a
-      size: 2491603
+      md5: 938bd1a10d8eaef7ddd0ab35b7fa0352
+      size: 2497698
     - path: ml/evaluation
       hash: md5
       md5: 16cadfa8ee6adf062c898fd26dff2200.dir
@@ -90,13 +90,13 @@ stages:
       nfiles: 3
     - path: ml/models
       hash: md5
-      md5: bb383ab93bbf2eb67eb174f80fb4d7d0.dir
-      size: 11005
+      md5: d84ad18cda8cb53db0f85c03b2afc0e2.dir
+      size: 11202
       nfiles: 4
     - path: pipelines/train.py
       hash: md5
-      md5: 35516e41772fe366c3f050f23156e7d2
-      size: 12044
+      md5: 6ddb2885644c1df28dd0565c8a1a7ada
+      size: 12159
     params:
       params.yaml:
         train:
@@ -128,28 +128,28 @@ stages:
     outs:
     - path: models
       hash: md5
-      md5: f94700acb3b58859180681ff5abe84de.dir
-      size: 14682
+      md5: 2269d8d94ef96d4e527dcb7e01fdf66d.dir
+      size: 14796
       nfiles: 2
     - path: reports/model_metrics.json
       hash: md5
-      md5: 106aefc900a0646bbb1335020c5c5d1d
+      md5: 031ec194d1a9affb3b8dff128dcdbec8
       size: 3935
     - path: reports/model_report.md
       hash: md5
-      md5: 787ab207aa39536aeca8265d4cf05195
+      md5: c161c994d7e5a4475ace536fbf6809e9
       size: 2410
   evaluate:
     cmd: python -m pipelines.evaluate
     deps:
     - path: data/features/nightly_h1.csv
       hash: md5
-      md5: 35e89867ff9188b43373dfaf7a5e3692
-      size: 2490923
+      md5: 8e85ec03aa5624297001f627709abd72
+      size: 2497013
     - path: data/features/nightly_h2.csv
       hash: md5
-      md5: 7b83ec4094799415a8503f0817bb105a
-      size: 2491603
+      md5: 938bd1a10d8eaef7ddd0ab35b7fa0352
+      size: 2497698
     - path: ml/evaluation
       hash: md5
       md5: 16cadfa8ee6adf062c898fd26dff2200.dir
@@ -157,13 +157,13 @@ stages:
       nfiles: 3
     - path: models
       hash: md5
-      md5: f94700acb3b58859180681ff5abe84de.dir
-      size: 14682
+      md5: 2269d8d94ef96d4e527dcb7e01fdf66d.dir
+      size: 14796
       nfiles: 2
     - path: pipelines/evaluate.py
       hash: md5
-      md5: 8a23cb07c95bd84a14f07e1df9601f8c
-      size: 18597
+      md5: 2f3fca28626362d370d2776e451bb215
+      size: 18605
     params:
       params.yaml:
         acceptance:
@@ -197,5 +197,5 @@ stages:
       size: 388
     - path: reports/model_evaluation.md
       hash: md5
-      md5: c182ca871d2c68ef44b2bd06a2800a8b
-      size: 7202
+      md5: c62cda75e6930eb175bcfad673ad9527
+      size: 7212
