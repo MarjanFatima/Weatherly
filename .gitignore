@@ -14,3 +14,6 @@ mlflow.db
 mlruns/
 mlartifacts/
 /models
+# feedback-loop logs (operational data; backed up with the deployment)
+data/feedback/
+data/feedback_replay/

@@ -18,7 +18,8 @@ It learns from hourly visibility reports at five airports (Lahore, Islamabad, Fa
 | ✅ **Data versioned with DVC** (`data-v1`), stored in Amazon S3 | Shared MLflow server, promotion gate |
 | ✅ **Module 3 built:** 5 experiments per horizon, tuned and calibrated, logged and registered in MLflow | CI/CD deployment, AWS server, monitoring, feedback loop |
 | ✅ **Model evaluation:** PKR cost replay of the test winter and acceptance criteria (the promotion gate) | |
-| ✅ **Modules 4–5 built:** advice per motorway section in PKR with reasons, served by a FastAPI service (38 tests in total) | |
+| ✅ **Modules 4–5 built:** advice per motorway section in PKR with reasons, served by a FastAPI service | |
+| ✅ **Feedback loop built:** daily forecast log, morning scoring, monitoring, scheduled retraining with a gate, promotion and rollback, replay of last winter (44 tests in total) | |
 
 ### Key findings so far
 - **Data:** 4 years (Oct 2022 – Nov 2026) for 5 airports. Under 0.2% of values missing, and no gaps at all in the weather and smog data.
@@ -55,7 +56,7 @@ Full guide: [docs/data_versioning.md](docs/data_versioning.md).
 ```bash
 python -m pytest -q
 ```
-Expect `38 passed`.
+Expect `44 passed`.
 
 **4. Rebuild or update the data** (optional)
 ```bash
@@ -80,14 +81,15 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db     # open http://127.0.0.1:50
 
 | Folder | What it is |
 |---|---|
-| `docs/` | The implementation plan, the Module 1–5 guides and the data versioning guide |
+| `docs/` | The implementation plan, the Module 1–5 guides, data versioning and the feedback loop |
 | `ml/ingestion/` | Downloads airport reports, weather forecasts and CAMS smog data |
 | `ml/validation/` | Data-quality checks (Pandera) and the validation report |
 | `ml/features/` | Fog labels and the feature builder shared by training and live forecasts |
 | `ml/models/`, `ml/evaluation/` | The five fog experiments, calibration, and scores |
 | `ml/advice/` | Motorway risk, PKR advice, messages and reasons (Module 4) |
 | `backend/` | The SmogReady API (FastAPI, Module 5) |
-| `pipelines/` | Commands you run: `ingest`, `validate`, `import_snapshot`, `build_features`, `train`, `evaluate`, `flows` (scheduling) |
+| `ml/feedback/` | The MLOps feedback loop: scoring, monitoring, retraining, promotion, rollback |
+| `pipelines/` | Commands you run: `ingest`, `validate`, `import_snapshot`, `build_features`, `train`, `evaluate`, `feedback`, `flows` (scheduling) |
 | `data/registry/` | The airports (`stations.csv`) and motorway sections (`corridors.yaml`) |
 | `dvc.yaml`, `params.yaml` | The DVC pipeline (validate → features → train → evaluate) and its settings, incl. PKR costs |
 | `tests/` | Automated tests; they also run on GitHub on every push |

@@ -88,7 +88,8 @@ def run_horizon(h: int, cfg: dict, tags: dict, use_mlflow: bool, out_models: Pat
     results = {n: results[n] for n in EXPERIMENTS if n in results}     # report in E1..E5 order
     selected = min(results, key=lambda n: results[n]["cv"]["brier"])
     out_models.mkdir(parents=True, exist_ok=True)
-    models[selected].info.update({"selected_by": "lowest cross-validated Brier score", **tags})
+    models[selected].info.update({"selected_by": "lowest cross-validated Brier score",
+                                  "trained_at": pd.Timestamp.now(tz="Asia/Karachi").isoformat(timespec="seconds"), **tags})
     joblib.dump(models[selected], out_models / f"fog_h{h}.joblib")
     if use_mlflow:
         _register(h, results[selected]["run_id"], selected)
