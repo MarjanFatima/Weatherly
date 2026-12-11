@@ -45,18 +45,18 @@ def _metric_names(text):
 
 
 def test_alerts_and_dashboard_use_real_metrics():
-    code = (ROOT / "backend" / "ml_metrics.py").read_text() + (ROOT / "backend" / "main.py").read_text()
+    code = (ROOT / "backend" / "ml_metrics.py").read_text(encoding="utf-8") + (ROOT / "backend" / "main.py").read_text(encoding="utf-8")
     defined = _metric_names(code)
     known = defined | {n + s for n in defined for s in ("_total", "_bucket", "_count", "_sum", "_created")}
-    rules = yaml.safe_load((MON / "prometheus" / "alerts.yml").read_text())
+    rules = yaml.safe_load((MON / "prometheus" / "alerts.yml").read_text(encoding="utf-8"))
     alerts = [r for g in rules["groups"] for r in g["rules"]]
     assert alerts and all(r["labels"]["severity"] in ("critical", "warning", "info") for r in alerts)
-    used = _metric_names(json.dumps(alerts)) | _metric_names((MON / "grafana" / "dashboards" / "smogready.json").read_text())
+    used = _metric_names(json.dumps(alerts)) | _metric_names((MON / "grafana" / "dashboards" / "smogready.json").read_text(encoding="utf-8"))
     assert used - known == set(), f"unknown metrics: {used - known}"
 
 
 def test_dashboard_is_well_formed():
-    d = json.loads((MON / "grafana" / "dashboards" / "smogready.json").read_text())
+    d = json.loads((MON / "grafana" / "dashboards" / "smogready.json").read_text(encoding="utf-8"))
     ids = [p["id"] for p in d["panels"]]
     assert d["uid"] == "smogready" and len(ids) == len(set(ids))
     assert all(t["datasource"]["uid"] == "prometheus" for p in d["panels"] for t in p.get("targets", []))

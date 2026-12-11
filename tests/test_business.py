@@ -11,7 +11,7 @@ from tests.test_models import _write_features
 
 
 def test_cost_totals_from_params():
-    c = CostModel.from_params(yaml.safe_load((ROOT / "params.yaml").read_text())["business"])
+    c = CostModel.from_params(yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))["business"])
     assert c.hold_pkr == sum(c.hold_breakdown.values()) and c.stuck_pkr == sum(c.stuck_breakdown.values())
     assert c.stuck_pkr > c.hold_pkr                      # getting stuck must cost more than holding
     assert 0 < c.break_even < 1
@@ -41,6 +41,6 @@ def test_evaluation_report(data_dir, tmp_path):
     assert train_cli.main(["--no-mlflow", "--out", str(out)]) == 0
     code = evaluate.main(["--out", str(out), "--no-fail"])
     assert code == 0
-    report = (out / "reports" / "model_evaluation.md").read_text()
+    report = (out / "reports" / "model_evaluation.md").read_text(encoding="utf-8")
     assert "Replay of the test winter" in report and "Acceptance criteria" in report
     assert (out / "reports" / "business_metrics.json").exists()

@@ -12,7 +12,7 @@ Otherwise it is rejected and the champion stays. Every decision is written to da
 Where the models live:
   MLflow (default when set up): challenger = new registered version; promotion moves the `champion` alias
   local files (fallback, tests): models/fog_h<h>.joblib, previous versions kept in models/history/
-After a promotion or rollback the API is told to reload (POST /admin/reload-model) if SMOGREADY_API_URL is set.
+After a promotion or rollback the API is told to reload (POST /admin/reload-model) if RASTACLEAR_API_URL is set.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ import joblib
 import pandas as pd
 import yaml
 
-from ml.config import FOG_SEASON_MONTHS, ROOT, paths
+from ml.config import FOG_SEASON_MONTHS, ROOT, env, paths
 from ml.evaluation import metrics
 from ml.feedback.loop import append_log, monitoring_params
 from ml.models.trainer import train_experiment, tune
@@ -37,7 +37,7 @@ def _calibration_error(y, p) -> float:
 
 def retrain(service, cutoff, horizons=(1, 2), use_mlflow: bool | None = None) -> list[dict]:
     """Train challengers on data up to `cutoff`, compare with the champions, promote the ones that pass."""
-    cfg_all = yaml.safe_load((ROOT / "params.yaml").read_text())
+    cfg_all = yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))
     cfg, mon, acc = cfg_all.get("train", {}), monitoring_params(), cfg_all.get("acceptance", {})
     holdout_days = int(mon.get("holdout_days", 30))
     cutoff = pd.Timestamp(cutoff)
@@ -189,10 +189,10 @@ def rollback(h: int, use_mlflow=None, to_version: str | None = None, models_dir:
 
 
 def notify_api() -> str:
-    """Ask the running API to reload its champion (no-op unless SMOGREADY_API_URL is set)."""
-    url = os.environ.get("SMOGREADY_API_URL")
+    """Ask the running API to reload its champion (no-op unless RASTACLEAR_API_URL is set)."""
+    url = env("API_URL")
     if not url:
-        return "SMOGREADY_API_URL not set; restart the API or call POST /admin/reload-model"
+        return "RASTACLEAR_API_URL not set; restart the API or call POST /admin/reload-model"
     try:
         import requests
         r = requests.post(url.rstrip("/") + "/admin/reload-model", timeout=30)

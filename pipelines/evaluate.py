@@ -38,7 +38,7 @@ FRIENDLY = {
 
 
 def params() -> dict:
-    return yaml.safe_load((ROOT / "params.yaml").read_text())
+    return yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))
 
 
 def calibration_error(y, p, bins=10) -> float:
@@ -97,10 +97,10 @@ def evaluate_horizon(h: int, cfg: dict, costs: CostModel, models_dir: Path) -> d
         "Weather app rule (hold if forecast visibility under 1 km)": test["fc_vis_min_m"].to_numpy() < 1000,
         "Same as last night (hold after a fog night)": test["last_night_fog"].fillna(0).to_numpy() == 1,
         "Fog-season averages (climatology)": costs.advise(p["E2_climatology"])["advice"].eq(HOLD).to_numpy(),
-        f"RastaClear ({model.name}), advice by cost": costs.advise(p["model"])["advice"].eq(HOLD).to_numpy(),
+        f"Rasta Clear ({model.name}), advice by cost": costs.advise(p["model"])["advice"].eq(HOLD).to_numpy(),
     }
     table = compare(costs, y, strategies)
-    ours = f"RastaClear ({model.name}), advice by cost"
+    ours = f"Rasta Clear ({model.name}), advice by cost"
 
     by_airport = []
     corridors = load_stations(active_only=False).set_index("station")["corridors"].to_dict()
@@ -172,14 +172,14 @@ def pkr(x) -> str:
 
 def write_report(results: dict, checks: list, costs: CostModel, lineage: dict, out: Path) -> None:
     ok = all(c["passed"] for c in checks)
-    L = ["# RastaClear model evaluation", "",
+    L = ["# Rasta Clear model evaluation", "",
          f"Data `{lineage.get('data_version', '?')}` · code `{lineage.get('git_commit', '?')}` · "
          f"test season Nov 2025 – Feb 2026 (never used for training or tuning).", "",
          f"**Verdict: {'✅ meets all acceptance criteria, ready to deploy' if ok else '❌ does not meet all acceptance criteria'}.**", ""]
     h1 = results["h1"]
     s1 = next(s for s in h1["strategies"] if s["strategy"] == h1["ours"])
     always = next(s for s in h1["strategies"] if s["strategy"].startswith("Always send"))
-    L += [f"Following RastaClear's 3pm advice for tonight would have cut the cost of fog across the five airports from "
+    L += [f"Following Rasta Clear's 3pm advice for tonight would have cut the cost of fog across the five airports from "
           f"**{pkr(always['cost_pkr'])} to {pkr(s1['cost_pkr'])} ({s1['saved_vs_always_send']:.0%} less)** over the test winter, "
           f"compared with always sending trucks. That's {s1['share_of_possible_savings']:.0%} of what a perfect forecast could save.", "",
           "## 1. The cost model", "",
@@ -203,8 +203,8 @@ def write_report(results: dict, checks: list, costs: CostModel, lineage: dict, o
             bold = "**" if s["strategy"] == r["ours"] else ""
             L.append(f"| {bold}{s['strategy']}{bold} | {int(s['holds'])} | {int(s['unnecessary_holds'])} | {int(s['times_stuck'])} | "
                      f"{bold}{pkr(s['cost_pkr'])}{bold} | {s['saved_vs_always_send']:.0%} |")
-        L += ["", "By airport (RastaClear advice):", "",
-              "| Airport | Motorways | Fog nights | Cost if always sent | Cost with RastaClear | Saved | CSI |", "|---|---|---|---|---|---|---|"]
+        L += ["", "By airport (Rasta Clear advice):", "",
+              "| Airport | Motorways | Fog nights | Cost if always sent | Cost with Rasta Clear | Saved | CSI |", "|---|---|---|---|---|---|---|"]
         for a in r["by_airport"]:
             L.append(f"| {a['station']} | {a['corridors']} | {a['fog_nights']} | {pkr(a['cost_always_send_pkr'])} | "
                      f"{pkr(a['cost_smogready_pkr'])} | {a['saved']:.0%} | {a['csi']:.2f} |")
@@ -212,12 +212,12 @@ def write_report(results: dict, checks: list, costs: CostModel, lineage: dict, o
 
     L += ["## 3. Does the conclusion depend on our cost guesses?", "",
           f"Holding stays at PKR {costs.hold_pkr:,.0f}; the cost of getting stuck varies. Tonight's forecast:", "",
-          "| Stuck costs … × holding | Stuck cost | Hold when fog chance above | RastaClear saves | \"Same as last night\" saves |",
+          "| Stuck costs … × holding | Stuck cost | Hold when fog chance above | Rasta Clear saves | \"Same as last night\" saves |",
           "|---|---|---|---|---|"]
     for s in results["h1"]["sensitivity"]:
         L.append(f"| {s['ratio']}× | {pkr(s['stuck_pkr'])} | {s['break_even']:.0%} | {s['saved_smogready']:.0%} | "
                  f"{s['saved_same_as_last_night']:.0%} |")
-    L += ["", "RastaClear saves money at every ratio and beats the simple rule each time.", "",
+    L += ["", "Rasta Clear saves money at every ratio and beats the simple rule each time.", "",
           "## 4. Forecast quality, with 95% ranges", "",
           "Ranges come from resampling the test winter's nights 1,000 times; overlapping ranges mean the difference may be luck.", "",
           "| Horizon | Model | Brier (lower is better) | Skill vs climatology | CSI | Hit rate | False alarms |", "|---|---|---|---|---|---|---|"]
@@ -249,7 +249,7 @@ def write_report(results: dict, checks: list, costs: CostModel, lineage: dict, o
           "10 fog nights after the first run showed this; Islamabad is still reported above.",
           "- An airport-night stands in for a motorway-night; Module 4 maps airports to motorway sections.", ""]
     out.mkdir(parents=True, exist_ok=True)
-    (out / "model_evaluation.md").write_text("\n".join(L))
+    (out / "model_evaluation.md").write_text("\n".join(L), encoding="utf-8")
 
 
 def main(argv=None) -> int:
@@ -264,7 +264,7 @@ def main(argv=None) -> int:
     lineage = {}
     mm = a.out / "reports" / "model_metrics.json"
     if mm.exists():
-        lineage = json.loads(mm.read_text()).get("lineage", {})
+        lineage = json.loads(mm.read_text(encoding="utf-8")).get("lineage", {})
     write_report(results, checks, costs, lineage, a.out / "reports")
     summary = {"hold_pkr": costs.hold_pkr, "stuck_pkr": costs.stuck_pkr, "break_even": round(costs.break_even, 3),
                "passed": all(c["passed"] for c in checks)}
@@ -273,7 +273,7 @@ def main(argv=None) -> int:
         summary[h] = {"cost_pkr": s["cost_pkr"], "saved_vs_always_send": round(s["saved_vs_always_send"], 3),
                       "share_of_possible_savings": round(s["share_of_possible_savings"], 3),
                       "calibration_error": round(r["calibration_error"], 4)}
-    (a.out / "reports" / "business_metrics.json").write_text(json.dumps(summary, indent=2))
+    (a.out / "reports" / "business_metrics.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     for c in checks:
         print(f"  {'PASS' if c['passed'] else 'FAIL'}  {c['horizon']}  {c['criterion']}: {c['value']}")
     print(f"tonight: saves {summary['h1']['saved_vs_always_send']:.0%} of the cost of fog vs always sending; "

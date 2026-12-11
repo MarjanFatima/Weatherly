@@ -25,7 +25,7 @@ def write(results: list[RuleResult], out_dir: Path, meta: dict) -> dict:
                "counts": {s: sum(r.status == s for r in results) for s in ("pass", "warn", "fail")},
                "results": [r.as_dict() for r in results]}
     stem = f"validation_{run_at:%Y%m%dT%H%M%S}"
-    (out_dir / f"{stem}.json").write_text(json.dumps(payload, indent=2, default=str))
+    (out_dir / f"{stem}.json").write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
 
     df = pd.DataFrame([r.as_dict() for r in results])
     lines = [f"# Validation report — {status.upper()}", "",
@@ -40,7 +40,7 @@ def write(results: list[RuleResult], out_dir: Path, meta: dict) -> dict:
         lines += [sub[["scope", "rule", "count", "detail"]].to_markdown(index=False) if len(sub) else "None.", ""]
     lines += ["## All checks", "", df[["scope", "rule", "severity", "status", "count", "detail"]].to_markdown(index=False)]
     md = "\n".join(lines)
-    (out_dir / f"{stem}.md").write_text(md)
-    (out_dir / "validation_latest.md").write_text(md)
-    (out_dir / "validation_latest.json").write_text(json.dumps(payload, indent=2, default=str))
+    (out_dir / f"{stem}.md").write_text(md, encoding="utf-8")
+    (out_dir / "validation_latest.md").write_text(md, encoding="utf-8")
+    (out_dir / "validation_latest.json").write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
     return payload

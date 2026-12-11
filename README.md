@@ -1,8 +1,8 @@
-# RastaClear
+# Rasta Clear
 
 *Repository: Weatherly*
 
-**RastaClear tells truck dispatchers, by 3pm each day, how likely dense fog is to close each Punjab motorway section tonight and tomorrow night**, so they can decide whether to send their trucks, or hold or reroute them.
+**Rasta Clear tells truck dispatchers, by 3pm each day, how likely dense fog is to close each Punjab motorway section tonight and tomorrow night**, so they can decide whether to send their trucks, or hold or reroute them.
 
 It learns from hourly visibility reports at five airports (Lahore, Islamabad, Faisalabad, Multan, Sialkot), weather forecasts and smog data. Every morning, the airports' overnight reports show whether last night's forecast was right. That powers the project's MLOps loop: monitoring, drift detection, retraining, promotion and rollback.
 
@@ -44,7 +44,7 @@ It learns from hourly visibility reports at five airports (Lahore, Islamabad, Fa
 - **Data:** 4 years (Oct 2022 – Nov 2026) for 5 airports. Under 0.2% of values missing, and no gaps at all in the weather and smog data.
 - **Labels:** a night counts as dense fog when visibility falls to 200 m or less between 8pm and 9am. There are 7,520 labelled airport-nights; about 1 in 9 fog-season nights has dense fog.
 - **Models:** the selected model (logistic regression, calibrated) scores CSI 0.57 vs. 0.45 for "same as last night" tonight, and 0.54 vs. 0.35 tomorrow night. It catches 86% of fog nights. Details: [reports/model_report.md](reports/model_report.md).
-- **Business value:** over the test winter, following RastaClear's advice would have cut the cost of fog from PKR 6.4m to PKR 3.4m (46% less) vs. always sending trucks. Holding costs ~PKR 17,000 a night and getting stuck ~PKR 59,500. Details: [reports/model_evaluation.md](reports/model_evaluation.md).
+- **Business value:** over the test winter, following Rasta Clear's advice would have cut the cost of fog from PKR 6.4m to PKR 3.4m (46% less) vs. always sending trucks. Holding costs ~PKR 17,000 a night and getting stuck ~PKR 59,500. Details: [reports/model_evaluation.md](reports/model_evaluation.md).
 - **Weak spots:**
   - Lahore has about 50% false alarms.
   - Islamabad has too few fog nights to judge.
@@ -114,7 +114,7 @@ Guides: [docs/feedback_loop.md](docs/feedback_loop.md) and [docs/monitoring.md](
 | `ml/models/`, `ml/evaluation/` | The five fog experiments, calibration, scores and the PKR cost model |
 | `ml/advice/` | Motorway risk, PKR advice, messages and reasons (Module 4) |
 | `ml/feedback/` | The MLOps feedback loop: scoring, monitoring, retraining, promotion, rollback |
-| `backend/` | The RastaClear API (FastAPI, Module 5) |
+| `backend/` | The Rasta Clear API (FastAPI, Module 5) |
 | `monitoring/` | Prometheus, alert rules and the Grafana dashboard |
 | `pipelines/` | Commands you run: `ingest`, `validate`, `import_snapshot`, `build_features`, `train`, `evaluate`, `feedback`, `flows` (scheduling) |
 | `data/registry/` | The airports (`stations.csv`) and motorway sections (`corridors.yaml`) |

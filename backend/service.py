@@ -1,6 +1,6 @@
 """The forecasting service behind the API: loads the champion models, finds the inputs for a day, makes advice.
 
-Model source (env SMOGREADY_MODEL_SOURCE):
+Model source (env RASTACLEAR_MODEL_SOURCE):
   mlflow  the versions holding the `champion` alias in the MLflow registry (default when MLflow is set up)
   local   models/fog_h1.joblib and fog_h2.joblib from `dvc repro` (fallback, and for tests)
 Inputs for an issue day, in order: data/features/live_<date>.csv, the nightly datasets (past days, also used by
@@ -18,7 +18,7 @@ import pandas as pd
 import yaml
 
 from ml.advice.corridors import corridor_advice, load_corridors, station_forecasts
-from ml.config import ROOT, TZ, paths
+from ml.config import ROOT, TZ, env, paths
 from ml.evaluation.business import HOLD, CostModel
 
 log = logging.getLogger("smogready.api")
@@ -28,8 +28,8 @@ HORIZONS = (1, 2)
 class ForecastService:
     def __init__(self, models_dir: Path | None = None, source: str | None = None):
         self.models_dir = models_dir or ROOT / "models"
-        self.source_pref = source or os.environ.get("SMOGREADY_MODEL_SOURCE", "auto")
-        cfg = yaml.safe_load((ROOT / "params.yaml").read_text())
+        self.source_pref = source or env("MODEL_SOURCE", "auto")
+        cfg = yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))
         self.costs = CostModel.from_params(cfg["business"])
         self.corridors = load_corridors()
         self._nightly: dict[int, pd.DataFrame] = {}

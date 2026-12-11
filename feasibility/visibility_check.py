@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fog and visibility feasibility check (logistics version of RastaClear)
+Fog and visibility feasibility check (logistics version of Rasta Clear)
 =====================================================================
 
 Question: can we forecast the low-visibility nights that close Punjab's motorways
@@ -178,7 +178,7 @@ def fetch_openmeteo(lat, lon, start, end, station, cache: Path):
     except Exception as ex:
         log(f"  CAMS PM2.5 unavailable for {station}: {ex}")
     df.to_csv(f, index=False)
-    (cache / f"wx_{station}.source").write_text(source)
+    (cache / f"wx_{station}.source").write_text(source, encoding="utf-8")
     return df.set_index("time"), source
 
 
@@ -497,7 +497,7 @@ def main():
                 try:
                     wx, src = fetch_openmeteo(*coords[st], args.start, args.end, st, cache)
                     sf = cache / f"wx_{st}.source"
-                    src = sf.read_text() if sf.exists() else src
+                    src = sf.read_text(encoding="utf-8") if sf.exists() else src
                 except Exception as ex:
                     log(f"  weather unavailable for {st}: {ex}")
             sources.add(src)

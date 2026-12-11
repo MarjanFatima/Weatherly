@@ -1,6 +1,6 @@
 # The MLOps feedback loop
 
-Every day, RastaClear checks its own forecasts against what really happened and decides whether its model still deserves to be the champion. Prefect runs it on a schedule. Every step can also be run by hand.
+Every day, Rasta Clear checks its own forecasts against what really happened and decides whether its model still deserves to be the champion. Prefect runs it on a schedule. Every step can also be run by hand.
 
 ```
 15:05  FORECAST   build today's inputs → champion forecasts each airport → advice per motorway → logged
@@ -61,7 +61,7 @@ We made drift a warning because the replay showed the forecast wind and smog inp
 - **MLflow (default):** a new registered version, with the `champion` alias moved to it.
 - **Local files (fallback):** `models/fog_h*.joblib`, with earlier versions kept in `models/history/`.
 
-**Rollback** moves the alias (or the file) back. If `SMOGREADY_API_URL` is set, for example `http://127.0.0.1:8010`, the API is told to reload straight away.
+**Rollback** moves the alias (or the file) back. If `RASTACLEAR_API_URL` is set, for example `http://127.0.0.1:8010`, the API is told to reload straight away.
 
 ## The demo: replaying last winter
 

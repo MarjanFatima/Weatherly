@@ -31,6 +31,7 @@ def _models(models_dir):
 
 def test_corridor_registry_is_valid():
     cs = load_corridors()
+    assert any("–" in c.name for c in cs)            # en dash read as UTF-8, not as "â€“" (Windows default encoding)
     assert {c.motorway for c in cs} >= {"M-2", "M-3", "M-4", "M-5", "M-11"}
     assert all(c.confidence in ("high", "medium", "low") and c.airports and c.alternative for c in cs)
 
@@ -45,12 +46,14 @@ def test_corridor_takes_highest_airport_and_writes_messages(trained):
     adv = {a["corridor"]: a for a in corridor_advice(st, models, COSTS, CORR)}
     m11 = adv["M11"]
     assert m11["p_fog"] == 0.8 and m11["driven_by"] == "OPST" and m11["advice"] == "hold_or_reroute"
-    assert m11["message"][0] == "🔴 M-11 Lahore–Sialkot, tonight: HOLD or reroute via Lahore–Gujranwala–Sialkot road"
-    assert m11["message"][1] == "Holding saves about PKR 30,600 per truck on average."     # 0.8*59,500 - 17,000
-    assert "about 8 nights in 10" in m11["message"][2]
+    assert len(m11["message"]) == 2                                                      # dispatcher message is 2 lines
+    assert m11["message"][0] == "🔴 M-11 Lahore–Sialkot, tonight: HOLD (80% fog chance)"
+    assert m11["message"][1] == "Alternative route: Lahore–Gujranwala–Sialkot road"
+    assert m11["saving_if_hold_pkr"] == 30_600                                          # 0.8*59,500 - 17,000
+    assert "reroute" not in " ".join(m11["message"]).lower()                             # only SEND or HOLD
     far = adv["FAR"]
-    assert far["advice"] == "send" and far["message"][0].endswith(": SEND")
-    assert any("far from the nearest airport" in line for line in far["message"])   # low confidence note
+    assert far["advice"] == "send" and ": SEND (" in far["message"][0] and len(far["message"]) == 2
+    assert "Far from an airport" in far["message"][1]                                    # low confidence note
 
 
 def test_tomorrow_and_missing_messages(trained):
@@ -63,7 +66,7 @@ def test_tomorrow_and_missing_messages(trained):
     st.loc[(st["station"] == "OPLA") & (st["horizon"] == 2), "p_fog"] = 0.6
     adv = corridor_advice(st, models, COSTS, CORR[:1])
     tomorrow = next(a for a in adv if a["horizon"] == 2)
-    assert "tomorrow night" in tomorrow["message"][0] and tomorrow["message"][-1].startswith("We'll update")
+    assert "tomorrow night" in tomorrow["message"][0] and len(tomorrow["message"]) == 2
     tonight = next(a for a in adv if a["horizon"] == 1)
     assert tonight["advice"] is None and "NO FORECAST" in tonight["message"][0]
 
@@ -106,3 +109,14 @@ def test_api_endpoints(client):
 def test_api_without_data_still_answers(client):
     r = client.get("/forecast/corridors", params={"date": "2031-01-01"}).json()
     assert r["data_source"] == "missing" and all(a["advice"] is None for a in r["corridors"])
+
+
+def test_settings_new_name_wins_and_old_name_still_works(monkeypatch):
+    from ml.config import env
+    monkeypatch.delenv("RASTACLEAR_MODEL_SOURCE", raising=False)
+    monkeypatch.setenv("SMOGREADY_MODEL_SOURCE", "local")              # name from before the rename
+    assert env("MODEL_SOURCE", "auto") == "local"
+    monkeypatch.setenv("RASTACLEAR_MODEL_SOURCE", "mlflow")
+    assert env("MODEL_SOURCE", "auto") == "mlflow"
+    monkeypatch.delenv("RASTACLEAR_MODEL_SOURCE"); monkeypatch.delenv("SMOGREADY_MODEL_SOURCE")
+    assert env("MODEL_SOURCE", "auto") == "auto"

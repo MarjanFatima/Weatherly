@@ -1,4 +1,4 @@
-"""RastaClear API (Module 5).
+"""Rasta Clear API (Module 5).
 
   uvicorn backend.main:app --reload --port 8010     # then open http://127.0.0.1:8010 (redirects to /docs)
 
@@ -16,11 +16,13 @@ Dates are issue days (forecasts are issued at 3pm Pakistan time); default = toda
 """
 from __future__ import annotations
 
+import os
 import time
 from datetime import date as Date
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from prometheus_client import CONTENT_TYPE_LATEST, REGISTRY, Counter, Gauge, Histogram, generate_latest
 
@@ -40,8 +42,12 @@ try:
 except ValueError:                               # already registered (e.g. module reloaded in tests)
     pass
 
-app = FastAPI(title="RastaClear API", version="1.0",
+app = FastAPI(title="Rasta Clear API", version="1.0",
               description="Dense-fog risk and send / hold-or-reroute advice for Punjab motorways.")
+# Let a web UI on another port (e.g. the dispatcher console on :8080) call this API from the browser.
+# Set CORS_ORIGINS to a comma-separated list to restrict it.
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
 _service: ForecastService | None = None
 
 
@@ -144,7 +150,7 @@ def monitoring():
     if not f.exists():
         raise HTTPException(404, "no monitoring report yet; it is written by the morning feedback job "
                                  "(python -m pipelines.feedback morning)")
-    return json.loads(f.read_text())
+    return json.loads(f.read_text(encoding="utf-8"))
 
 
 @app.post("/admin/reload-model")

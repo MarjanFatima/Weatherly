@@ -86,14 +86,14 @@ def _write_features(data_dir):
     f.mkdir(parents=True)
     for h in (1, 2):
         d.assign(horizon=h).to_csv(f / f"nightly_h{h}.csv", index=False)
-    (f / "manifest.json").write_text(json.dumps({"validated_fingerprint": "test", "uncertain_rule": "drop"}))
+    (f / "manifest.json").write_text(json.dumps({"validated_fingerprint": "test", "uncertain_rule": "drop"}), encoding="utf-8")
 
 
 def test_pipeline_without_mlflow(data_dir, tmp_path):
     _write_features(data_dir)
     out = tmp_path / "out"
     assert train_cli.main(["--no-mlflow", "--out", str(out)]) == 0
-    m = json.loads((out / "reports" / "model_metrics.json").read_text())
+    m = json.loads((out / "reports" / "model_metrics.json").read_text(encoding="utf-8"))
     assert set(m["h1"]) >= {"selected", *ex.EXPERIMENTS}
     assert (out / "models" / "fog_h1.joblib").exists() and (out / "reports" / "model_report.md").exists()
 

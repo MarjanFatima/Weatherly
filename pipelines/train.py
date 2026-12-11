@@ -41,7 +41,7 @@ KEY = ["brier", "bss", "csi", "pod", "far", "threshold", "hits", "misses", "fals
 
 def load_params() -> dict:
     f = ROOT / "params.yaml"
-    return (yaml.safe_load(f.read_text()) or {}).get("train", {}) if f.exists() else {}
+    return (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("train", {}) if f.exists() else {}
 
 
 def _git(*args) -> str | None:
@@ -152,7 +152,7 @@ def write_reports(summary: dict, tags: dict, reports: Path) -> None:
         flat[h] = {"selected": s["selected"], **{n: {"cv_brier": round(r["cv"]["brier"], 4), "cv_csi": round(r["cv"]["csi"], 3),
                     **{f"test_{k}": (round(v, 4) if isinstance(v, float) else v) for k, v in r["test"].items()}}
                     for n, r in s["experiments"].items()}}
-    (reports / "model_metrics.json").write_text(json.dumps(flat, indent=2))
+    (reports / "model_metrics.json").write_text(json.dumps(flat, indent=2), encoding="utf-8")
 
     lines = ["# Fog model results", "",
              f"Data `{tags['data_version']}` (fingerprint `{tags['validated_fingerprint']}`), code `{tags['git_commit']}`, "
@@ -177,7 +177,7 @@ def write_reports(summary: dict, tags: dict, reports: Path) -> None:
             lines.append(f"| {r['station']} | {r['n']} | {r['fog_nights']} | {r['brier']:.3f} | {r['csi']:.2f} | "
                          f"{r['pod']:.0%} | {r['far']:.0%} |")
         lines.append("")
-    (reports / "model_report.md").write_text("\n".join(lines))
+    (reports / "model_report.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def main(argv=None) -> int:
@@ -189,7 +189,7 @@ def main(argv=None) -> int:
     manifest_f = paths().data / "features" / "manifest.json"
     if not manifest_f.exists():
         raise SystemExit("no feature datasets; run `dvc repro` or `python -m pipelines.build_features` first")
-    tags = lineage(json.loads(manifest_f.read_text()))
+    tags = lineage(json.loads(manifest_f.read_text(encoding="utf-8")))
     use_mlflow = not a.no_mlflow
     if use_mlflow:
         import mlflow

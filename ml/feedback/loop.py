@@ -62,7 +62,7 @@ def append_log(name: str, rows: pd.DataFrame, keys: list[str] | None = None) -> 
 
 
 def monitoring_params() -> dict:
-    return yaml.safe_load((ROOT / "params.yaml").read_text()).get("monitoring", {})
+    return yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8")).get("monitoring", {})
 
 
 def _version(service, h) -> str:
@@ -157,7 +157,7 @@ def baseline_brier() -> dict:
     f = ROOT / "reports" / "model_metrics.json"
     if not f.exists():
         return {}
-    m = json.loads(f.read_text())
+    m = json.loads(f.read_text(encoding="utf-8"))
     return {int(h[1:]): m[h][m[h]["selected"]]["test_brier"] for h in ("h1", "h2") if h in m}
 
 
@@ -261,7 +261,7 @@ def model_age_days(service, as_of) -> int:
 
 def write_report(m: dict) -> None:
     v = lambda x: f"v{x}" if str(x).isdigit() else str(x)
-    L = ["# RastaClear live monitoring", "", f"As of **{m['as_of']}** · last {m['window_days']} days · "
+    L = ["# Rasta Clear live monitoring", "", f"As of **{m['as_of']}** · last {m['window_days']} days · "
          f"models: tonight {v(m['models']['1'])}, tomorrow {v(m['models']['2'])}"
          + ("" if m["in_fog_season"] else " · outside the fog season (drift checks paused)"), "",
          f"**Decision: {'🔁 retrain' if m['retrain'] else '✅ keep the current model'}**", ""]
@@ -284,8 +284,8 @@ def write_report(m: dict) -> None:
     if m["drift_psi"]:
         L += ["", "## Input drift (PSI vs the same months in the training years; above 0.25 = real shift)", "", "| Input | PSI |", "|---|---|"]
         L += [f"| {f} | {fmt(v, '.2f')} |" for f, v in m["drift_psi"].items()]
-    (feedback_dir() / "live_monitoring.md").write_text("\n".join(L) + "\n")
-    (feedback_dir() / "live_monitoring.json").write_text(json.dumps(_clean(m), indent=2, default=str))
+    (feedback_dir() / "live_monitoring.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (feedback_dir() / "live_monitoring.json").write_text(json.dumps(_clean(m), indent=2, default=str), encoding="utf-8")
 
 
 def _clean(x):

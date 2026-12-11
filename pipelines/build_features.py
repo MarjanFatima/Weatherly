@@ -81,7 +81,7 @@ def build_training(rule: str = UNCERTAIN_RULE) -> dict:
                                             & ~df["use_for_training"]).sum()),
             "by_station_train": trainable[trainable["split"] == "train"].groupby("station").size().to_dict(),
         }
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str))
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
     return manifest
 
 

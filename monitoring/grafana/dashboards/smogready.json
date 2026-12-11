@@ -1,6 +1,6 @@
 {
   "uid": "smogready",
-  "title": "RastaClear",
+  "title": "Rasta Clear",
   "tags": [
     "smogready"
   ],
@@ -721,7 +721,7 @@
     },
     {
       "type": "bargauge",
-      "title": "Cost of fog: RastaClear vs always sending",
+      "title": "Cost of fog: Rasta Clear vs always sending",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -734,7 +734,7 @@
             "uid": "prometheus"
           },
           "expr": "smogready_scorecard_pkr{kind=\"cost_smogready\"}",
-          "legendFormat": "With RastaClear",
+          "legendFormat": "With Rasta Clear",
           "refId": "A",
           "instant": true
         },
