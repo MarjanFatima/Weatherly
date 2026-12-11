@@ -1,8 +1,10 @@
-/* SmogReady dispatcher console. Calls the Weatherly backend API directly (config.js). No build step, no libraries.
+/* RastaClear dispatcher console. Calls the Weatherly backend API directly (config.js). No build step, no libraries.
    Trip plans, alert subscribers and the outbox are kept in this browser (localStorage). */
 "use strict";
 
-const API = ((window.SMOGREADY && window.SMOGREADY.api) || "http://127.0.0.1:8010").replace(/\/$/, "");
+// window.SMOGREADY is the old name of the setting in config.js; still accepted so an old config.js keeps working.
+const SETTINGS = window.RASTACLEAR || window.SMOGREADY || {};
+const API = (SETTINGS.api || "http://127.0.0.1:8010").replace(/\/$/, "");
 
 const AIRPORTS = {
   OPLA: { city: "Lahore", lat: 31.5216, lon: 74.4036 },
@@ -158,7 +160,7 @@ function composeAlert(corridors, sub, health) {
   const wa = sub.channel === "whatsapp";
   const wanted = new Set(sub.corridors.length ? sub.corridors : corridors.corridors.map((a) => a.corridor));
   const horizons = { tonight: [1], tomorrow: [2], both: [1, 2] }[sub.nights];
-  const lines = [wa ? `*SmogReady fog alert* - issued 3pm ${shortDay(corridors.issue_date)}` : `SmogReady ${corridors.issue_date}:`];
+  const lines = [wa ? `*RastaClear fog alert* - issued 3pm ${shortDay(corridors.issue_date)}` : `RastaClear ${corridors.issue_date}:`];
   let lowConf = false;
   for (const hz of horizons) {
     const items = corridors.corridors.filter((a) => a.horizon === hz && wanted.has(a.corridor));
@@ -233,7 +235,7 @@ async function getOverview() {
     banner("warn", [h("span", {}, `No forecast for ${fmtDay(state.date)}: the data ends on 4 Dec 2026. Download newer data in Weatherly, or look at a past day:`),
       h("span", { class: "spacer" }), ...dateButtons()]);
   } else if (o.data_source === "archive") {
-    banner("warn", [h("span", {}, `Replay: you're seeing what SmogReady would have advised at 3pm on ${fmtDay(state.date)}.`),
+    banner("warn", [h("span", {}, `Replay: you're seeing what RastaClear would have advised at 3pm on ${fmtDay(state.date)}.`),
       h("span", { class: "spacer" }), h("button", { class: "btn sm", onclick: () => setDate(todayKarachi()) }, "Back to today")]);
   } else banner(null);
   return o;
@@ -501,7 +503,7 @@ async function viewPlanner() {
   view.replaceChildren(
     h("div", { class: "page-head" }, h("div", {},
       h("h1", {}, "Trip planner"),
-      h("p", {}, `List tonight's departures. SmogReady prices each one in PKR (send vs. hold) using the forecast issued 3pm ${fmtDay(state.date)}.`))),
+      h("p", {}, `List tonight's departures. RastaClear prices each one in PKR (send vs. hold) using the forecast issued 3pm ${fmtDay(state.date)}.`))),
     h("div", { class: "split" },
       h("div", { class: "card" },
         h("h2", {}, "Departures"),
@@ -637,9 +639,9 @@ async function viewScorecard() {
           h("div", { class: "kpi" }, h("div", { class: "label" }, "Nights replayed"), h("div", { class: "value num" }, sc.nights),
             h("div", { class: "hint" }, sc.note || ""))),
         h("div", { class: "card" },
-          h("h2", {}, "Cost of fog per section", h("span", { class: "sub" }, "always send vs follow SmogReady")),
+          h("h2", {}, "Cost of fog per section", h("span", { class: "sub" }, "always send vs follow RastaClear")),
           h("div", { class: "legend", style: { marginBottom: "10px" } },
-            h("span", {}, h("i", { style: { background: "#cbd5e1" } }), "Always send"), h("span", {}, h("i", { style: { background: "var(--brand)" } }), "Follow SmogReady")),
+            h("span", {}, h("i", { style: { background: "#cbd5e1" } }), "Always send"), h("span", {}, h("i", { style: { background: "var(--brand)" } }), "Follow RastaClear")),
           h("div", { class: "bars" }, sc.corridors.map((c) => h("div", { class: "bar-row" },
             h("div", {}, h("b", {}, c.name), h("div", { class: "small muted" }, `${c.fog_nights} fog nights · ${c.holds} holds · stuck ${c.times_stuck}×`)),
             h("div", { class: "bar-track" },
@@ -705,7 +707,7 @@ async function viewSystem() {
         s("path", { d: "M0 0 L10 5 L0 10 z", fill: "#94a3b8", stroke: "none" }))),
       box(20, 32, 200, "Dispatcher console", "this page · :8080", true),
       s("path", { d: "M220 60 H290", "marker-end": "url(#a)" }),
-      box(290, 32, 200, "SmogReady API", `Weatherly backend · ${API.replace(/^https?:\/\//, "")}`, true),
+      box(290, 32, 200, "RastaClear API", `Weatherly backend · ${API.replace(/^https?:\/\//, "")}`, true),
       s("path", { d: "M490 60 H560", "marker-end": "url(#a)" }),
       box(560, 32, 180, "Models + data", "fog_h1/h2 · data-v1 (DVC)", true));
     view.replaceChildren(
@@ -714,7 +716,7 @@ async function viewSystem() {
       h("div", { class: "card", style: { marginBottom: "16px" } }, h("h2", {}, "How it fits together"), arch),
       h("div", { class: "split" },
         h("div", { class: "card" }, h("h2", {}, "Backend"),
-          h("div", { class: "list-item" }, h("div", { class: "svc" }, h("span", { class: "dot up" }), h("b", {}, "SmogReady API")), h("span", { class: "num" }, `${ms} ms`)),
+          h("div", { class: "list-item" }, h("div", { class: "svc" }, h("span", { class: "dot up" }), h("b", {}, "RastaClear API")), h("span", { class: "num" }, `${ms} ms`)),
           h("div", { class: "list-item" }, h("span", {}, "Address"), h("code", {}, API)),
           h("div", { class: "list-item" }, h("span", {}, "Interactive API docs"), h("a", { href: API + "/docs", target: "_blank", rel: "noopener" }, "/docs ↗")),
           h("div", { class: "list-item" }, h("span", {}, "Prometheus metrics"), h("a", { href: API + "/metrics", target: "_blank", rel: "noopener" }, "/metrics ↗")),

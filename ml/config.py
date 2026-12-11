@@ -1,6 +1,6 @@
 """Settings for RastaClear Module 1 (ingestion and validation).
 
-Paths default to the repository's data/ folder. Set SMOGREADY_DATA to use another
+Paths default to the repository's data/ folder. Set RASTACLEAR_DATA to use another
 folder (tests do this). Thresholds come from the data-quality profile of snapshot v1.
 """
 from __future__ import annotations
@@ -91,8 +91,13 @@ class Paths:
     def reports(self) -> Path: return self.data.parent / "reports" if self.data == ROOT / "data" else self.data / "reports"
 
 
+def env(name: str, default=None):
+    """Read setting RASTACLEAR_<name>. The old SMOGREADY_<name> (from before the rename) still works as a fallback."""
+    return os.environ.get(f"RASTACLEAR_{name}") or os.environ.get(f"SMOGREADY_{name}") or default
+
+
 def paths() -> Paths:
-    return Paths(Path(os.environ.get("SMOGREADY_DATA", ROOT / "data")))
+    return Paths(Path(env("DATA", ROOT / "data")))
 
 
 def load_stations(active_only: bool = True) -> pd.DataFrame:

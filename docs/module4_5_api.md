@@ -51,7 +51,7 @@ uvicorn backend.main:app --reload --port 8010    # then open http://127.0.0.1:80
 | `archive` | Past days in the nightly datasets. Lets anyone replay any date since 2022 |
 | `missing` | No data for that day. Every section gets a "NO FORECAST" message instead of an error |
 
-**Model source.** By default the API loads the `champion` versions from MLflow (`mlflow.db`, or `MLFLOW_TRACKING_URI` when the shared server exists). If MLflow isn't available, it falls back to `models/fog_h*.joblib`. Force a source with `SMOGREADY_MODEL_SOURCE=mlflow` or `local`.
+**Model source.** By default the API loads the `champion` versions from MLflow (`mlflow.db`, or `MLFLOW_TRACKING_URI` when the shared server exists). If MLflow isn't available, it falls back to `models/fog_h*.joblib`. Force a source with `RASTACLEAR_MODEL_SOURCE=mlflow` or `local`.
 
 **Try it:**
 ```bash

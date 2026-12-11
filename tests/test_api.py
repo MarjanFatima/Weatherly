@@ -109,3 +109,14 @@ def test_api_endpoints(client):
 def test_api_without_data_still_answers(client):
     r = client.get("/forecast/corridors", params={"date": "2031-01-01"}).json()
     assert r["data_source"] == "missing" and all(a["advice"] is None for a in r["corridors"])
+
+
+def test_settings_new_name_wins_and_old_name_still_works(monkeypatch):
+    from ml.config import env
+    monkeypatch.delenv("RASTACLEAR_MODEL_SOURCE", raising=False)
+    monkeypatch.setenv("SMOGREADY_MODEL_SOURCE", "local")              # name from before the rename
+    assert env("MODEL_SOURCE", "auto") == "local"
+    monkeypatch.setenv("RASTACLEAR_MODEL_SOURCE", "mlflow")
+    assert env("MODEL_SOURCE", "auto") == "mlflow"
+    monkeypatch.delenv("RASTACLEAR_MODEL_SOURCE"); monkeypatch.delenv("SMOGREADY_MODEL_SOURCE")
+    assert env("MODEL_SOURCE", "auto") == "auto"

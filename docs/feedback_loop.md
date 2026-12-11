@@ -61,7 +61,7 @@ We made drift a warning because the replay showed the forecast wind and smog inp
 - **MLflow (default):** a new registered version, with the `champion` alias moved to it.
 - **Local files (fallback):** `models/fog_h*.joblib`, with earlier versions kept in `models/history/`.
 
-**Rollback** moves the alias (or the file) back. If `SMOGREADY_API_URL` is set, for example `http://127.0.0.1:8010`, the API is told to reload straight away.
+**Rollback** moves the alias (or the file) back. If `RASTACLEAR_API_URL` is set, for example `http://127.0.0.1:8010`, the API is told to reload straight away.
 
 ## The demo: replaying last winter
 
