@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RastaClear · Dispatcher Console</title>
+  <title>Rasta Clear · Dispatcher Console</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M7 13h18M5 18h22M9 23h14' stroke='white' stroke-width='2.6' stroke-linecap='round'/></svg>">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <header class="topbar">
@@ -14,18 +14,13 @@
         <svg viewBox="0 0 32 32"><path d="M7 13h18M5 18h22M9 23h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
       </div>
       <div>
-        <div class="brand-name">RastaClear</div>
+        <div class="brand-name">Rasta Clear</div>
         <div class="brand-sub">Fog dispatch console · Punjab motorways</div>
       </div>
     </div>
 
     <nav class="tabs" id="tabs">
-      <a href="#board" data-tab="board">Board</a>
-      <a href="#planner" data-tab="planner">Trip planner</a>
-      <a href="#alerts" data-tab="alerts">Alerts</a>
-      <a href="#scorecard" data-tab="scorecard">Scorecard</a>
-      <a href="#airports" data-tab="airports">Airports</a>
-      <a href="#system" data-tab="system">System</a>
+      <a href="#plan" data-tab="plan">Plan trucks</a>
     </nav>
 
     <div class="controls">
@@ -44,14 +39,21 @@
   <main id="view" class="view" aria-live="polite"></main>
 
   <footer class="footer">
-    Forecasts from the RastaClear model (Weatherly). Data: Iowa Environmental Mesonet (airport METAR),
+    Forecasts from the Rasta Clear model (Weatherly). Data: Iowa Environmental Mesonet (airport METAR),
     Open-Meteo weather forecasts, CAMS via Open-Meteo (PM2.5). Alerts are simulated: nothing is sent.
+    <div class="team-links">Team views:
+      <a href="#board" data-tab="board">Fog board</a> ·
+      <a href="#alerts" data-tab="alerts">3pm alerts</a> ·
+      <a href="#scorecard" data-tab="scorecard">Scorecard</a> ·
+      <a href="#airports" data-tab="airports">Airports</a> ·
+      <a href="#system" data-tab="system">System</a>
+    </div>
   </footer>
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="config.js?v=6"></script>
-  <script src="punjab.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="config.js?v=7"></script>
+  <script src="punjab.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

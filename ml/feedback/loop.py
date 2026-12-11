@@ -261,7 +261,7 @@ def model_age_days(service, as_of) -> int:
 
 def write_report(m: dict) -> None:
     v = lambda x: f"v{x}" if str(x).isdigit() else str(x)
-    L = ["# RastaClear live monitoring", "", f"As of **{m['as_of']}** · last {m['window_days']} days · "
+    L = ["# Rasta Clear live monitoring", "", f"As of **{m['as_of']}** · last {m['window_days']} days · "
          f"models: tonight {v(m['models']['1'])}, tomorrow {v(m['models']['2'])}"
          + ("" if m["in_fog_season"] else " · outside the fog season (drift checks paused)"), "",
          f"**Decision: {'🔁 retrain' if m['retrain'] else '✅ keep the current model'}**", ""]

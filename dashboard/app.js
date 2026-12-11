@@ -1,4 +1,4 @@
-/* RastaClear dispatcher console. Calls the Weatherly backend API directly (config.js). No build step, no libraries.
+/* Rasta Clear dispatcher console. Calls the Weatherly backend API directly (config.js). No build step, no libraries.
    Trip plans, alert subscribers and the outbox are kept in this browser (localStorage). */
 "use strict";
 
@@ -160,7 +160,7 @@ function composeAlert(corridors, sub, health) {
   const wa = sub.channel === "whatsapp";
   const wanted = new Set(sub.corridors.length ? sub.corridors : corridors.corridors.map((a) => a.corridor));
   const horizons = { tonight: [1], tomorrow: [2], both: [1, 2] }[sub.nights];
-  const lines = [wa ? `*RastaClear fog alert* - issued 3pm ${shortDay(corridors.issue_date)}` : `RastaClear ${corridors.issue_date}:`];
+  const lines = [wa ? `*Rasta Clear fog alert* - issued 3pm ${shortDay(corridors.issue_date)}` : `Rasta Clear ${corridors.issue_date}:`];
   let lowConf = false;
   for (const hz of horizons) {
     const items = corridors.corridors.filter((a) => a.horizon === hz && wanted.has(a.corridor));
@@ -235,7 +235,7 @@ async function getOverview() {
     banner("warn", [h("span", {}, `No forecast for ${fmtDay(state.date)}: the data ends on 4 Dec 2026. Download newer data in Weatherly, or look at a past day:`),
       h("span", { class: "spacer" }), ...dateButtons()]);
   } else if (o.data_source === "archive") {
-    banner("warn", [h("span", {}, `Replay: you're seeing what RastaClear would have advised at 3pm on ${fmtDay(state.date)}.`),
+    banner("warn", [h("span", {}, `Replay: you're seeing what Rasta Clear would have advised at 3pm on ${fmtDay(state.date)}.`),
       h("span", { class: "spacer" }), h("button", { class: "btn sm", onclick: () => setDate(todayKarachi()) }, "Back to today")]);
   } else banner(null);
   return o;
@@ -392,7 +392,7 @@ function renderBoard(o) {
             ? `Rule: hold when fog chance × ${pkr(o.costs.stuck_pkr)} (a truck stuck in a closure) is more than ${pkr(o.costs.hold_pkr)} (holding it). That's above ${pct(o.costs.hold_when_fog_chance_above)}.`
             : "No section is above the hold line. Trucks can go, but low-confidence sections should still check motorway police (130)."),
         h("div", { class: "actions", style: { marginTop: "10px" } },
-          h("a", { class: "btn sm", href: "#planner" }, "Plan trucks for these sections →"),
+          h("a", { class: "btn sm", href: "#plan" }, "Plan trucks for these sections →"),
           h("a", { class: "btn sm", href: "#alerts" }, "Preview the 3pm alert →")))),
     h("div", { class: "cards" }, list.map((c) => corridorCard(c, o))));
 }
@@ -409,22 +409,17 @@ const CORRIDOR_OPTIONS = [
   ["M2-LHR", "M-2 Lahore–Kot Momin"], ["M2-ISB", "M-2 Kot Momin–Islamabad"], ["M3", "M-3 Lahore–Faisalabad"],
   ["M4", "M-4 Faisalabad–Multan"], ["M5", "M-5 Multan–Sukkur"], ["M11", "M-11 Lahore–Sialkot"],
 ];
-// Example departures. The customer names are made up (not real companies), one per motorway section.
-const EXAMPLE_TRIPS = [
-  { corridor: "M2-LHR", night: "tonight", trucks: 12, label: "Noor Dairy Co. · milk" },
-  { corridor: "M3", night: "tonight", trucks: 6, label: "Lyallpur Cotton Exports · yarn" },
-  { corridor: "M11", night: "tonight", trucks: 4, label: "Sialkot Sports Works · footballs" },
-  { corridor: "M4", night: "tomorrow", trucks: 5, label: "Five Rivers Kinnow · citrus" },
-  { corridor: "M5", night: "tonight", trucks: 8, label: "Indus Cement Traders · cement" },
-];
-const exampleTrips = () => EXAMPLE_TRIPS.map((t) => ({ ...t }));
-let trips = JSON.parse(localStorage.getItem("smog.trips") || "null") || exampleTrips();
+// The customer's own trips, kept in this browser. Starts with one empty row: no made-up examples.
+const TRIPS_KEY = "smog.mytrips";
+const blankTrip = () => ({ corridor: "", night: "tonight", trucks: 1, label: "" });
+let trips = JSON.parse(localStorage.getItem(TRIPS_KEY) || "null") || [blankTrip()];
 
 function tripRow(t, i, refresh) {
-  const save = () => localStorage.setItem("smog.trips", JSON.stringify(trips));
+  const save = () => localStorage.setItem(TRIPS_KEY, JSON.stringify(trips));
   return h("div", { class: "trip-row" },
     h("label", { class: "field" }, "Motorway section",
       h("select", { onchange: (e) => { t.corridor = e.target.value; save(); } },
+        h("option", { value: "", selected: !t.corridor, disabled: true }, "Choose a section…"),
         CORRIDOR_OPTIONS.map(([id, name]) => h("option", { value: id, selected: t.corridor === id }, name)))),
     h("label", { class: "field" }, "Night",
       h("select", { onchange: (e) => { t.night = e.target.value; save(); } },
@@ -433,7 +428,7 @@ function tripRow(t, i, refresh) {
     h("label", { class: "field" }, "Trucks",
       h("input", { type: "number", min: 1, max: 1000, value: t.trucks, oninput: (e) => { t.trucks = Math.max(1, +e.target.value || 1); save(); } })),
     h("label", { class: "field" }, "Load / customer",
-      h("input", { type: "text", maxlength: 80, value: t.label || "", placeholder: "optional", oninput: (e) => { t.label = e.target.value; save(); } })),
+      h("input", { type: "text", maxlength: 80, value: t.label || "", placeholder: "Customer or load (optional)", oninput: (e) => { t.label = e.target.value; save(); } })),
     h("button", { class: "btn ghost", title: "Remove trip", "aria-label": "Remove trip", onclick: () => { trips.splice(i, 1); save(); refresh(); } }, "✕"));
 }
 
@@ -464,21 +459,26 @@ function planResult(p) {
           h("td", { class: "r num", style: { fontWeight: 700, color: r.saving_pkr > 0 ? "var(--send)" : "var(--muted)" } }, r.saving_pkr ? pkr(r.saving_pkr) : "–"))))))));
 }
 
-async function viewPlanner() {
+// The one page a customer uses: 1) enter trips, 2) get SEND / HOLD per trip, 3) copy the message for drivers.
+async function viewPlan() {
   const view = document.getElementById("view");
   const tripsBox = h("div");
   const resultBox = h("div");
   const savedBox = h("div");
   const nameInput = h("input", { type: "text", value: "Tonight's departures", maxlength: 80 });
-  const refresh = () => tripsBox.replaceChildren(...trips.map((t, i) => tripRow(t, i, refresh)));
+  const saveTrips = () => localStorage.setItem(TRIPS_KEY, JSON.stringify(trips));
+  const refresh = () => tripsBox.replaceChildren(...(trips.length ? trips.map((t, i) => tripRow(t, i, refresh))
+    : [h("div", { class: "empty" }, "No trips yet. Click “+ Add trip” to enter your first one.")]));
   refresh();
 
   async function run(saveIt, btn) {
-    if (!trips.length) return toast("Add at least one trip");
+    const ready = trips.filter((t) => t.corridor);
+    if (!ready.length) return toast("Choose a motorway section for at least one trip");
+    if (ready.length < trips.length) toast("Trips without a motorway section were skipped");
     btn.disabled = true;
     try {
       const [corridors, health] = await Promise.all([api(`/forecast/corridors?date=${state.date}`), getHealth()]);
-      const p = buildPlan(nameInput.value || "Plan", trips.map((t) => ({ ...t })), corridors, health);
+      const p = buildPlan(nameInput.value || "Plan", ready.map((t) => ({ ...t })), corridors, health);
       if (saveIt) {
         p.id = store.nextId("plan");
         p.created_at = new Date().toISOString();
@@ -486,7 +486,8 @@ async function viewPlanner() {
         toast(`Plan saved (#${p.id})`);
         loadSaved();
       }
-      resultBox.replaceChildren(planResult(p));
+      resultBox.replaceChildren(adviceResult(p, corridors));
+      resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) { resultBox.replaceChildren(errorView(e)); }
     finally { btn.disabled = false; }
   }
@@ -495,34 +496,47 @@ async function viewPlanner() {
     savedBox.replaceChildren(plans.length ? h("div", {}, plans.map((p) => h("div", { class: "list-item" },
       h("div", {}, h("b", {}, p.name), h("div", { class: "small muted" }, `#${p.id} · issued ${p.issue_date} · ${p.totals.trucks} trucks, ${p.totals.trucks_to_hold} held`)),
       h("div", { class: "actions" },
-        h("span", { class: "num", style: { color: "var(--send)", fontWeight: 700 } }, pkrShort(p.totals.saving_pkr)),
         h("button", { class: "btn sm", onclick: () => resultBox.replaceChildren(planResult(p)) }, "Open"),
         h("button", { class: "btn ghost sm", title: "Delete", onclick: () => {
           store.set("plans", store.get("plans", []).filter((x) => x.id !== p.id)); toast("Plan deleted"); loadSaved();
         } }, "✕")))))
-      : h("div", { class: "empty" }, "No saved plans yet."));
+      : h("div", { class: "empty small" }, "Saved plans appear here."));
   }
 
-  const previewBtn = h("button", { class: "btn primary", onclick: (e) => run(false, e.currentTarget) }, "Cost this plan");
+  const adviceBtn = h("button", { class: "btn primary", onclick: (e) => run(false, e.currentTarget) }, "Get advice →");
   const saveBtn = h("button", { class: "btn", onclick: (e) => run(true, e.currentTarget) }, "Save plan");
   view.replaceChildren(
     h("div", { class: "page-head" }, h("div", {},
-      h("h1", {}, "Trip planner"),
-      h("p", {}, `List tonight's departures. RastaClear prices each one in PKR (send vs. hold) using the forecast issued 3pm ${fmtDay(state.date)}.`))),
+      h("h1", {}, "Plan your trucks"),
+      h("p", {}, `Enter the trucks you want to send. Rasta Clear tells you, for each trip, whether to SEND or HOLD, using the 3pm fog forecast of ${fmtDay(state.date)}.`))),
     h("div", { class: "split" },
       h("div", { class: "card" },
-        h("h2", {}, "Departures"),
+        h("h2", {}, h("span", { class: "step" }, "1"), "Your trips"),
         h("label", { class: "field", style: { marginBottom: "14px", maxWidth: "360px" } }, "Plan name", nameInput),
         tripsBox,
         h("div", { class: "actions", style: { marginTop: "6px" } },
-          h("button", { class: "btn", onclick: () => { trips.push({ corridor: "M11", night: "tonight", trucks: 1, label: "" }); localStorage.setItem("smog.trips", JSON.stringify(trips)); refresh(); } }, "+ Add trip"),
-          h("button", { class: "btn ghost", title: "Replace the list with the example departures",
-            onclick: () => { trips = exampleTrips(); localStorage.setItem("smog.trips", JSON.stringify(trips)); refresh(); } }, "Load examples"),
-          h("span", { style: { flex: 1 } }), previewBtn, saveBtn)),
+          h("button", { class: "btn", onclick: () => { trips.push(blankTrip()); saveTrips(); refresh(); } }, "+ Add trip"),
+          h("span", { style: { flex: 1 } }), saveBtn, adviceBtn)),
       h("div", { class: "card" }, h("h2", {}, "Saved plans", h("span", { class: "sub" }, "kept in this browser")), savedBox)),
     h("div", { style: { marginTop: "16px" } }, resultBox));
   loadSaved();
-  run(false, previewBtn);
+}
+
+// Step 2 and 3: the advice for the customer's own trips, and the message to send drivers.
+function adviceResult(p, corridors) {
+  const byKey = Object.fromEntries(corridors.corridors.map((a) => [`${a.corridor}|${a.horizon}`, a]));
+  const msg = p.trips.map((r) => {
+    const a = byKey[`${r.corridor}|${r.night === "tonight" ? 1 : 2}`];
+    return [(r.label ? `${r.label} (${r.trucks} trucks)` : `${r.trucks} trucks`), ...(a ? a.message : [])].join("\n");
+  }).join("\n\n");
+  return h("div", {},
+    h("h2", { class: "step-title" }, h("span", { class: "step" }, "2"), "Your advice"),
+    planResult(p),
+    h("div", { class: "card", style: { marginTop: "16px" } },
+      h("h2", {}, h("span", { class: "step" }, "3"), "Message for your drivers", h("span", { class: "sub" }, "copy into WhatsApp or SMS")),
+      h("pre", { class: "driver-msg" }, msg),
+      h("div", { class: "actions", style: { marginTop: "10px" } },
+        h("button", { class: "btn", onclick: async () => { await navigator.clipboard.writeText(msg); toast("Message copied"); } }, "Copy message"))));
 }
 
 /* ---------------- alerts ---------------- */
@@ -646,9 +660,9 @@ async function viewScorecard() {
           h("div", { class: "kpi" }, h("div", { class: "label" }, "Nights replayed"), h("div", { class: "value num" }, sc.nights),
             h("div", { class: "hint" }, sc.note || ""))),
         h("div", { class: "card" },
-          h("h2", {}, "Cost of fog per section", h("span", { class: "sub" }, "always send vs follow RastaClear")),
+          h("h2", {}, "Cost of fog per section", h("span", { class: "sub" }, "always send vs follow Rasta Clear")),
           h("div", { class: "legend", style: { marginBottom: "10px" } },
-            h("span", {}, h("i", { style: { background: "#cbd5e1" } }), "Always send"), h("span", {}, h("i", { style: { background: "var(--brand)" } }), "Follow RastaClear")),
+            h("span", {}, h("i", { style: { background: "#cbd5e1" } }), "Always send"), h("span", {}, h("i", { style: { background: "var(--brand)" } }), "Follow Rasta Clear")),
           h("div", { class: "bars" }, sc.corridors.map((c) => h("div", { class: "bar-row" },
             h("div", {}, h("b", {}, c.name), h("div", { class: "small muted" }, `${c.fog_nights} fog nights · ${c.holds} holds · stuck ${c.times_stuck}×`)),
             h("div", { class: "bar-track" },
@@ -714,7 +728,7 @@ async function viewSystem() {
         s("path", { d: "M0 0 L10 5 L0 10 z", fill: "#94a3b8", stroke: "none" }))),
       box(20, 32, 200, "Dispatcher console", "this page · :8080", true),
       s("path", { d: "M220 60 H290", "marker-end": "url(#a)" }),
-      box(290, 32, 200, "RastaClear API", `Weatherly backend · ${API.replace(/^https?:\/\//, "")}`, true),
+      box(290, 32, 200, "Rasta Clear API", `Weatherly backend · ${API.replace(/^https?:\/\//, "")}`, true),
       s("path", { d: "M490 60 H560", "marker-end": "url(#a)" }),
       box(560, 32, 180, "Models + data", "fog_h1/h2 · data-v1 (DVC)", true));
     view.replaceChildren(
@@ -723,7 +737,7 @@ async function viewSystem() {
       h("div", { class: "card", style: { marginBottom: "16px" } }, h("h2", {}, "How it fits together"), arch),
       h("div", { class: "split" },
         h("div", { class: "card" }, h("h2", {}, "Backend"),
-          h("div", { class: "list-item" }, h("div", { class: "svc" }, h("span", { class: "dot up" }), h("b", {}, "RastaClear API")), h("span", { class: "num" }, `${ms} ms`)),
+          h("div", { class: "list-item" }, h("div", { class: "svc" }, h("span", { class: "dot up" }), h("b", {}, "Rasta Clear API")), h("span", { class: "num" }, `${ms} ms`)),
           h("div", { class: "list-item" }, h("span", {}, "Address"), h("code", {}, API)),
           h("div", { class: "list-item" }, h("span", {}, "Interactive API docs"), h("a", { href: API + "/docs", target: "_blank", rel: "noopener" }, "/docs ↗")),
           h("div", { class: "list-item" }, h("span", {}, "Prometheus metrics"), h("a", { href: API + "/metrics", target: "_blank", rel: "noopener" }, "/metrics ↗")),
@@ -752,11 +766,14 @@ async function refreshStatus() {
   }
 }
 
-const VIEWS = { board: viewBoard, planner: viewPlanner, alerts: viewAlerts, scorecard: viewScorecard, airports: viewAirports, system: viewSystem };
+// "plan" is the customer's page. The other views are team pages, linked from the footer.
+const VIEWS = { plan: viewPlan, board: viewBoard, alerts: viewAlerts, scorecard: viewScorecard, airports: viewAirports, system: viewSystem };
 function route() {
-  const tab = (location.hash || "#board").slice(1);
-  const fn = VIEWS[tab] || viewBoard;
-  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === (VIEWS[tab] ? tab : "board")));
+  let tab = (location.hash || "#plan").slice(1);
+  if (tab === "planner") tab = "plan";                       // old link
+  if (!VIEWS[tab]) tab = "plan";
+  const fn = VIEWS[tab];
+  document.querySelectorAll("#tabs a, .team-links a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
   if (tab !== "board" && tab !== "airports") banner(null);
   fn();
 }

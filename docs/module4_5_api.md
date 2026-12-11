@@ -1,4 +1,4 @@
-# Modules 4 and 5 — Motorway advice and the RastaClear API
+# Modules 4 and 5 — Motorway advice and the Rasta Clear API
 
 Module 4 turns airport forecasts into advice for each motorway section. Module 5 serves it over an API that the dashboard, alerts and the feedback loop all use.
 

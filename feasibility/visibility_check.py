@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fog and visibility feasibility check (logistics version of RastaClear)
+Fog and visibility feasibility check (logistics version of Rasta Clear)
 =====================================================================
 
 Question: can we forecast the low-visibility nights that close Punjab's motorways

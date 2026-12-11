@@ -259,3 +259,13 @@ code { background: #f1f5f9; padding: 1px 6px; border-radius: 5px; font-size: 12.
 @keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .loading-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 .loading-grid .skeleton { height: 220px; }
+
+/* customer journey: numbered steps, driver message, team links */
+.step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff;
+  font-size: 12px; font-weight: 700; margin-right: 8px; vertical-align: 2px; }
+.step-title { font-size: 18px; margin: 8px 0 12px; }
+.driver-msg { white-space: pre-wrap; font: 13.5px/1.55 inherit; font-family: inherit; background: #f0fdf4; border: 1px solid #bbf7d0;
+  border-radius: 10px; padding: 14px 16px; margin: 0; color: var(--ink); }
+.team-links { margin-top: 8px; }
+.team-links a { color: var(--muted); }
+.team-links a.active { color: var(--brand); font-weight: 600; }

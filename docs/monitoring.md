@@ -1,9 +1,9 @@
 # Monitoring: Prometheus and Grafana
 
-One Grafana dashboard shows whether RastaClear is **up**, whether its **data is fresh**, whether the **model is still good** and how much **money it saves**. Prometheus collects the numbers every 30 seconds from the API's `/metrics` page and raises alerts.
+One Grafana dashboard shows whether Rasta Clear is **up**, whether its **data is fresh**, whether the **model is still good** and how much **money it saves**. Prometheus collects the numbers every 30 seconds from the API's `/metrics` page and raises alerts.
 
 ```
-API /metrics ──(every 30 s)──► Prometheus ──► Grafana dashboard "RastaClear"
+API /metrics ──(every 30 s)──► Prometheus ──► Grafana dashboard "Rasta Clear"
    ├─ requests, response times, errors, advice given, model version   (from the API itself)
    └─ data age, live skill, PKR saved, drift, model age, retraining   (backend/ml_metrics.py reads
                                                                          data/validated and data/feedback)
@@ -19,7 +19,7 @@ docker compose -f monitoring/docker-compose.yml up -d      # terminal 2: Prometh
 
 | Open | What |
 |---|---|
-| http://127.0.0.1:3000 | **Grafana.** Log in as `admin` / `smogready` (set your own with `GRAFANA_PASSWORD`). The RastaClear dashboard opens as the home page |
+| http://127.0.0.1:3000 | **Grafana.** Log in as `admin` / `smogready` (set your own with `GRAFANA_PASSWORD`). The Rasta Clear dashboard opens as the home page |
 | http://127.0.0.1:9090 | **Prometheus.** Check **Status → Targets** (`smogready-api` should be **UP**) and **Alerts** |
 
 Stop it with `docker compose -f monitoring/docker-compose.yml down`. If port 3000 or 9090 is taken, change the left-hand number in `ports:` (e.g. `"3001:3000"`).
@@ -33,7 +33,7 @@ Stop it with `docker compose -f monitoring/docker-compose.yml down`. If port 300
 | **Service right now** | API up/down · requests per minute · response time (95%) · failed requests · time since the last 3pm forecast · model version in use |
 | **Forecasts and advice** | Fog chance served per motorway section (red line = 29% hold threshold) · advice given in the last 24 h |
 | **Model quality (last 30 days)** | Skill vs climatology (line at +0.10, the retrain trigger) · Brier, live vs test winter · hold-advice CSI · nights scored |
-| **Business value (last 30 days)** | PKR saved vs always sending · cost with RastaClear vs always sending · holds / unnecessary holds / times stuck |
+| **Business value (last 30 days)** | PKR saved vs always sending · cost with Rasta Clear vs always sending · holds / unnecessary holds / times stuck |
 | **Data and MLOps** | Hours since the newest report per airport · input drift (PSI) per input · model age · retraining decisions (promoted / rejected / rolled back) |
 
 The dashboard is built by `monitoring/grafana/build_dashboard.py`. Edit the panels there, run it, and restart Grafana.
