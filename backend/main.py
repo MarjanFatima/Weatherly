@@ -150,7 +150,7 @@ def monitoring():
     if not f.exists():
         raise HTTPException(404, "no monitoring report yet; it is written by the morning feedback job "
                                  "(python -m pipelines.feedback morning)")
-    return json.loads(f.read_text())
+    return json.loads(f.read_text(encoding="utf-8"))
 
 
 @app.post("/admin/reload-model")

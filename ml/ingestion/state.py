@@ -10,13 +10,13 @@ from ml.config import STALE_AFTER_H, paths
 
 def load() -> dict:
     f = paths().state_file
-    return json.loads(f.read_text()) if f.exists() else {}
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
 
 def save(state: dict) -> None:
     f = paths().state_file
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(state, indent=2, sort_keys=True))
+    f.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
 
 
 def record(source: str, station: str, ok: bool, rows_added: int = 0, error: str | None = None,

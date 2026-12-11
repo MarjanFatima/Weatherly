@@ -94,5 +94,5 @@ dash = {"uid": "smogready", "title": "RastaClear", "tags": ["smogready"], "timez
         "schemaVersion": 41, "version": 1, "refresh": "30s", "time": {"from": "now-24h", "to": "now"},
         "panels": panels, "templating": {"list": []}, "annotations": {"list": []}, "editable": True}
 out = Path(__file__).parent / "dashboards" / "smogready.json"
-out.write_text(json.dumps(dash, indent=2))
+out.write_text(json.dumps(dash, indent=2), encoding="utf-8")
 print(f"wrote {out} ({len(panels)} panels)")

@@ -73,7 +73,7 @@ class RastaClearCollector:
                                    labels=["source", "station"])
         f = paths().state_file
         if f.exists():
-            for source, stations in json.loads(f.read_text()).items():
+            for source, stations in json.loads(f.read_text(encoding="utf-8")).items():
                 for st, e in stations.items():
                     errors.add_metric([source, st], 1.0 if e.get("last_error") else 0.0)
         yield errors
@@ -92,7 +92,7 @@ class RastaClearCollector:
         f = _feedback_dir() / "live_monitoring.json"
         if not f.exists():
             return
-        m = json.loads(f.read_text())
+        m = json.loads(f.read_text(encoding="utf-8"))
         per_h = {k: GaugeMetricFamily(name, d, labels=["horizon"]) for k, name, d in (
             ("skill", "smogready_live_skill",
              "Live skill vs climatology over the monitoring window (above 0 beats the usual fog rate)"),

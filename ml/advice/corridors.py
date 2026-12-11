@@ -2,8 +2,8 @@
 
   1. each airport gets a calibrated fog chance from the champion model (tonight and tomorrow night)
   2. each motorway section takes the HIGHEST chance among its airports (fog anywhere closes it)
-  3. the PKR cost rule turns that chance into advice: send, or hold/reroute via the alternative road
-  4. the advice comes with ready-made sentences (any supported language) and the top reasons
+  3. the PKR cost rule turns that chance into advice: SEND or HOLD (with the alternative road as a fallback)
+  4. the advice comes with a two-line message (any supported language) and the top reasons
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def load_corridors(path: Path | None = None) -> list[Corridor]:
     if not p.exists():
         p = ROOT / "data" / "registry" / "corridors.yaml"
     return [Corridor(c["id"], c["name"], c["motorway"], tuple(c["airports"]), float(c["length_km"]),
-                     c["confidence"], c["alternative"]) for c in yaml.safe_load(p.read_text())["corridors"]]
+                     c["confidence"], c["alternative"]) for c in yaml.safe_load(p.read_text(encoding="utf-8"))["corridors"]]
 
 
 def station_forecasts(models: dict, rows: pd.DataFrame) -> pd.DataFrame:
@@ -76,22 +76,15 @@ def corridor_advice(stations: pd.DataFrame, models: dict, costs: CostModel, corr
             hold = adv["advice"] == HOLD
             row = sh.loc[[driver]].reset_index()
             reasons = top_reasons(models[int(h)], row, pd.Series([hold], index=row.index))[0]
-            nights, verb = messages.nights_phrase(p, t)
-            level = t["levels"][messages.risk_level(p, costs.break_even)]
             saving = int(round((p * costs.stuck_pkr - costs.hold_pkr) / 100.0) * 100)
+            # Exactly two short lines (the card shows the savings and reasons separately).
+            pct = round(p * 100)
             if hold:
-                lines = [t["hold_title"].format(name=c.name, when=when, alternative=c.alternative),
-                         t["hold_saving"].format(saving=saving),
-                         t["hold_risk"].format(level=level, nights=nights, stuck=int(costs.stuck_pkr), hold=int(costs.hold_pkr))]
-                if reasons:
-                    lines.append(t["why"].format(reasons=", ".join(reasons)))
+                lines = [t["hold_title"].format(name=c.name, when=when, pct=pct),
+                         t["hold_alternative"].format(alternative=c.alternative)]
             else:
-                lines = [t["send_title"].format(name=c.name, when=when),
-                         t["send_risk"].format(level=level, nights=nights, verb=verb)]
-            if c.confidence == "low":
-                lines.append(t["low_confidence"])
-            if h == 2:
-                lines.append(t["tomorrow_note"])
+                lines = [t["send_title"].format(name=c.name, when=when, pct=pct),
+                         t["low_confidence"] if c.confidence == "low" else t["send_note"]]
             out.append({**base, "advice": adv["advice"], "p_fog": round(p, 3), "driven_by": driver,
                         "risk_level": messages.risk_level(p, costs.break_even),
                         "expected_cost_send_pkr": float(adv["expected_cost_send_pkr"]), "cost_hold_pkr": costs.hold_pkr,

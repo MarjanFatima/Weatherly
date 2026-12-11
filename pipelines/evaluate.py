@@ -38,7 +38,7 @@ FRIENDLY = {
 
 
 def params() -> dict:
-    return yaml.safe_load((ROOT / "params.yaml").read_text())
+    return yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))
 
 
 def calibration_error(y, p, bins=10) -> float:
@@ -249,7 +249,7 @@ def write_report(results: dict, checks: list, costs: CostModel, lineage: dict, o
           "10 fog nights after the first run showed this; Islamabad is still reported above.",
           "- An airport-night stands in for a motorway-night; Module 4 maps airports to motorway sections.", ""]
     out.mkdir(parents=True, exist_ok=True)
-    (out / "model_evaluation.md").write_text("\n".join(L))
+    (out / "model_evaluation.md").write_text("\n".join(L), encoding="utf-8")
 
 
 def main(argv=None) -> int:
@@ -264,7 +264,7 @@ def main(argv=None) -> int:
     lineage = {}
     mm = a.out / "reports" / "model_metrics.json"
     if mm.exists():
-        lineage = json.loads(mm.read_text()).get("lineage", {})
+        lineage = json.loads(mm.read_text(encoding="utf-8")).get("lineage", {})
     write_report(results, checks, costs, lineage, a.out / "reports")
     summary = {"hold_pkr": costs.hold_pkr, "stuck_pkr": costs.stuck_pkr, "break_even": round(costs.break_even, 3),
                "passed": all(c["passed"] for c in checks)}
@@ -273,7 +273,7 @@ def main(argv=None) -> int:
         summary[h] = {"cost_pkr": s["cost_pkr"], "saved_vs_always_send": round(s["saved_vs_always_send"], 3),
                       "share_of_possible_savings": round(s["share_of_possible_savings"], 3),
                       "calibration_error": round(r["calibration_error"], 4)}
-    (a.out / "reports" / "business_metrics.json").write_text(json.dumps(summary, indent=2))
+    (a.out / "reports" / "business_metrics.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     for c in checks:
         print(f"  {'PASS' if c['passed'] else 'FAIL'}  {c['horizon']}  {c['criterion']}: {c['value']}")
     print(f"tonight: saves {summary['h1']['saved_vs_always_send']:.0%} of the cost of fog vs always sending; "

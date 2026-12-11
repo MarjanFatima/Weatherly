@@ -149,8 +149,8 @@ function subscribers() {
 const shortDay = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" }) : "?";
 function alertLine(a, wa) {
   const p = a.p_fog == null ? "n/a" : Math.round(a.p_fog * 100) + "%";
-  if (!wa) return `${a.corridor} ${a.advice === "hold_or_reroute" ? "HOLD/reroute" : a.advice === "send" ? "SEND" : "no forecast"} (${p})`;
-  if (a.advice === "hold_or_reroute") return `🔴 ${a.name}: HOLD or reroute via ${a.alternative} (${p})`;
+  if (!wa) return `${a.corridor} ${a.advice === "hold_or_reroute" ? "HOLD" : a.advice === "send" ? "SEND" : "no forecast"} (${p})`;
+  if (a.advice === "hold_or_reroute") return `🔴 ${a.name}: HOLD (${p})\n    Alternative route: ${a.alternative}`;
   if (a.advice === "send") return `🟢 ${a.name}: SEND (${p})`;
   return `⚪ ${a.name}: no forecast (${p})`;
 }
@@ -275,9 +275,12 @@ function mapView(o, list) {
   const st = Object.fromEntries(o.stations.filter((x) => x.horizon === state.night).map((x) => [x.station, x.p_fog]));
   const svg = s("svg", { viewBox: "0 0 520 460", role: "img", "aria-label": "Schematic map of motorway sections" });
   svg.append(s("rect", { x: 0, y: 0, width: 520, height: 460, rx: 12, fill: "#f8fafc" }));
-  // faint grid
-  for (let i = 1; i < 8; i++) svg.append(s("line", { x1: i * 65, y1: 0, x2: i * 65, y2: 460, stroke: "#eef2f7" }));
-  for (let i = 1; i < 7; i++) svg.append(s("line", { x1: 0, y1: i * 65, x2: 520, y2: i * 65, stroke: "#eef2f7" }));
+  // faint Punjab outline behind the roads (punjab.js, from Natural Earth); skipped if the file didn't load
+  for (const ring of window.PUNJAB_OUTLINE || []) {
+    const d = ring.map((p, i) => (i ? "L" : "M") + project(...p).map((v) => v.toFixed(1)).join(",")).join(" ") + " Z";
+    svg.append(s("path", { d, class: "province", "aria-hidden": "true" }));
+  }
+  if (window.PUNJAB_OUTLINE) svg.append(s("text", { x: 150, y: 250, class: "province-label", "aria-hidden": "true" }, "PUNJAB"));
   for (const [id, pts] of Object.entries(ROADS)) {
     const c = byId[id];
     const color = !c || !c.advice ? "#cbd5e1" : c.advice === "hold_or_reroute" ? "#dc2626" : "#10b981";
@@ -303,12 +306,13 @@ function mapView(o, list) {
     svg.append(s("text", { x: right ? x + 14 : x + 14, y: y - 4, class: "city" }, a.city));
     svg.append(s("text", { x: x + 14, y: y + 10, class: "pct" }, `${code} · fog ${pct(p)}`));
   }
-  svg.append(s("text", { x: 500, y: 448, "text-anchor": "end", class: "pct" }, "Schematic, not to scale"));
+  svg.append(s("text", { x: 500, y: 448, "text-anchor": "end", class: "credit" },
+    window.PUNJAB_OUTLINE ? "Schematic roads · Punjab outline: Natural Earth" : "Schematic, not to scale"));
   return h("div", { class: "card map-card" },
     h("h2", {}, "Motorway map", h("span", { class: "sub" }, "click a road to find its card")),
     h("div", { class: "map" }, svg),
     h("div", { class: "legend" },
-      h("span", {}, h("i", { style: { background: "#dc2626" } }), "Hold or reroute"),
+      h("span", {}, h("i", { style: { background: "#dc2626" } }), "Hold"),
       h("span", {}, h("i", { style: { background: "#10b981" } }), "Send"),
       h("span", {}, h("i", { style: { background: "#cbd5e1" } }), "No forecast"),
       h("span", {}, "● airport, coloured by fog chance")));
@@ -328,7 +332,7 @@ function riskBar(p, threshold) {
 
 function corridorCard(c, o) {
   const cls = adviceClass(c.advice);
-  const verb = c.advice === "hold_or_reroute" ? "HOLD or reroute" : c.advice === "send" ? "SEND" : "No forecast";
+  const verb = c.advice === "hold_or_reroute" ? "HOLD" : c.advice === "send" ? "SEND" : "No forecast";
   const confBadge = { high: "send", medium: "brand", low: "warn" }[c.confidence];
   return h("div", { class: `card corridor ${cls}${state.highlight === c.corridor ? " hl" : ""}`, id: "card-" + c.corridor },
     h("div", { class: "c-head" },
@@ -343,7 +347,7 @@ function corridorCard(c, o) {
         h("div", {}, h("div", {}, h("b", { class: "num" }, pct(c.p_fog)), h("span", {}, "fog chance")))),
       h("div", { class: "decision" },
         h("div", { class: "verb " + cls }, verb),
-        c.advice === "hold_or_reroute" ? h("div", { class: "via" }, "via " + c.alternative) : null,
+        c.advice === "hold_or_reroute" ? h("div", { class: "via" }, "Alternative route: " + c.alternative) : null,
         c.p_fog != null ? h("div", { class: "money" },
           c.advice === "hold_or_reroute"
             ? ["Holding saves ", h("b", {}, pkr(c.saving_if_hold_pkr)), " per truck"]
@@ -366,7 +370,7 @@ function renderBoard(o) {
     h("div", { class: "page-head" },
       h("div", {},
         h("h1", {}, "Fog board"),
-        h("p", {}, `Send, or hold and reroute? One answer per motorway section, from the 3pm forecast of ${fmtDay(o.issue_date)}.`)),
+        h("p", {}, `Send or hold? One answer per motorway section, from the 3pm forecast of ${fmtDay(o.issue_date)}.`)),
       seg),
     boardKpis(o, list),
     h("div", { class: "board-top" },
@@ -432,7 +436,7 @@ function planResult(p) {
     h("div", { class: "kpis" },
       h("div", { class: "kpi brand" }, h("div", { class: "label" }, "Saving vs sending all"), h("div", { class: "value num" }, pkrShort(t.saving_pkr)),
         h("div", { class: "hint" }, `${pkr(t.cost_send_all_pkr)} expected cost if all go, ${pkr(t.cost_follow_advice_pkr)} following advice`)),
-      h("div", { class: "kpi hold" }, h("div", { class: "label" }, "Trucks to hold / reroute"), h("div", { class: "value num" }, `${t.trucks_to_hold} / ${t.trucks}`),
+      h("div", { class: "kpi hold" }, h("div", { class: "label" }, "Trucks to hold"), h("div", { class: "value num" }, `${t.trucks_to_hold} / ${t.trucks}`),
         h("div", { class: "hint" }, `${t.trucks_to_send} trucks can go as planned`)),
       h("div", { class: "kpi" }, h("div", { class: "label" }, "Trucks likely stuck if all sent"), h("div", { class: "value num" }, t.expected_trucks_stuck_if_all_sent.toFixed(1)),
         h("div", { class: "hint" }, "Expected number, from each section's fog chance"))),
@@ -443,11 +447,11 @@ function planResult(p) {
           h("th", {}, "Decision"), h("th", { class: "r" }, "If sent (expected)"), h("th", { class: "r" }, "If held"), h("th", { class: "r" }, "Saving"))),
         h("tbody", {}, p.trips.map((r) => h("tr", {},
           h("td", {}, h("b", {}, r.name), r.label ? h("div", { class: "small muted" }, r.label) : null,
-            r.decision === "hold_or_reroute" ? h("div", { class: "small muted" }, "Reroute: " + r.alternative) : null),
+            r.decision === "hold_or_reroute" ? h("div", { class: "small muted" }, "Alternative route: " + r.alternative) : null),
           h("td", { class: "small" }, `${r.night === "tonight" ? "Tonight" : "Tomorrow"} · ${r.night_date || "–"}`),
           h("td", { class: "r num" }, r.trucks),
           h("td", { class: "r num", style: { color: riskColor(r.p_fog), fontWeight: 700 } }, pct(r.p_fog)),
-          h("td", {}, h("span", { class: "badge " + adviceClass(r.decision) }, r.decision === "hold_or_reroute" ? "HOLD / REROUTE" : r.decision === "send" ? "SEND" : "NO FORECAST")),
+          h("td", {}, h("span", { class: "badge " + adviceClass(r.decision) }, r.decision === "hold_or_reroute" ? "HOLD" : r.decision === "send" ? "SEND" : "NO FORECAST")),
           h("td", { class: "r num" }, pkr(r.cost_send_pkr)),
           h("td", { class: "r num" }, pkr(r.cost_hold_pkr)),
           h("td", { class: "r num", style: { fontWeight: 700, color: r.saving_pkr > 0 ? "var(--send)" : "var(--muted)" } }, r.saving_pkr ? pkr(r.saving_pkr) : "–"))))))));
@@ -497,7 +501,7 @@ async function viewPlanner() {
   view.replaceChildren(
     h("div", { class: "page-head" }, h("div", {},
       h("h1", {}, "Trip planner"),
-      h("p", {}, `List tonight's departures. SmogReady prices each one in PKR (send vs. hold or reroute) using the forecast issued 3pm ${fmtDay(state.date)}.`))),
+      h("p", {}, `List tonight's departures. SmogReady prices each one in PKR (send vs. hold) using the forecast issued 3pm ${fmtDay(state.date)}.`))),
     h("div", { class: "split" },
       h("div", { class: "card" },
         h("h2", {}, "Departures"),

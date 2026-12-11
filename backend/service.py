@@ -29,7 +29,7 @@ class ForecastService:
     def __init__(self, models_dir: Path | None = None, source: str | None = None):
         self.models_dir = models_dir or ROOT / "models"
         self.source_pref = source or os.environ.get("SMOGREADY_MODEL_SOURCE", "auto")
-        cfg = yaml.safe_load((ROOT / "params.yaml").read_text())
+        cfg = yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))
         self.costs = CostModel.from_params(cfg["business"])
         self.corridors = load_corridors()
         self._nightly: dict[int, pd.DataFrame] = {}

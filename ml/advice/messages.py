@@ -9,16 +9,12 @@ TEMPLATES = {
     "en": {
         "tonight": "tonight",
         "tomorrow": "tomorrow night",
-        "hold_title": "🔴 {name}, {when}: HOLD or reroute via {alternative}",
-        "hold_saving": "Holding saves about PKR {saving:,} per truck on average.",
-        "hold_risk": ("{level} fog risk: {nights} like this one get dense fog, and if the motorway closes, a stuck truck "
-                      "costs about PKR {stuck:,}. Holding costs about PKR {hold:,}."),
-        "send_title": "🟢 {name}, {when}: SEND",
-        "send_risk": "{level} fog risk: {nights} like this one {verb} dense fog. Holding would cost more than the risk is worth.",
-        "why": "Why: {reasons}.",
-        "low_confidence": ("This stretch is far from the nearest airport, so the forecast is less certain. "
-                           "Check motorway police updates (130) before departure."),
-        "tomorrow_note": "We'll update this forecast at 3pm tomorrow.",
+        # Two short lines per section: line 1 = the decision, line 2 = the alternative route or what to check.
+        "hold_title": "🔴 {name}, {when}: HOLD ({pct}% fog chance)",
+        "hold_alternative": "Alternative route: {alternative}",
+        "send_title": "🟢 {name}, {when}: SEND ({pct}% fog chance)",
+        "send_note": "Low risk: holding would cost more than it saves.",
+        "low_confidence": "Far from an airport: check motorway police (130) first.",
         "missing_title": "⚪ {name}, {when}: NO FORECAST",
         "missing_body": ("Today's weather data hasn't arrived yet. Use your usual judgement and check motorway "
                          "police updates (130)."),

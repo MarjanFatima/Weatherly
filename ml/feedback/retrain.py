@@ -37,7 +37,7 @@ def _calibration_error(y, p) -> float:
 
 def retrain(service, cutoff, horizons=(1, 2), use_mlflow: bool | None = None) -> list[dict]:
     """Train challengers on data up to `cutoff`, compare with the champions, promote the ones that pass."""
-    cfg_all = yaml.safe_load((ROOT / "params.yaml").read_text())
+    cfg_all = yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))
     cfg, mon, acc = cfg_all.get("train", {}), monitoring_params(), cfg_all.get("acceptance", {})
     holdout_days = int(mon.get("holdout_days", 30))
     cutoff = pd.Timestamp(cutoff)
