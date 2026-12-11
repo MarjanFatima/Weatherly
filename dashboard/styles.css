@@ -200,7 +200,7 @@ td.r, th.r { text-align: right; }
 .table-wrap { overflow-x: auto; }
 
 /* ---------- planner ---------- */
-.trip-row { display: grid; grid-template-columns: minmax(180px, 2fr) 150px 110px minmax(120px, 1.4fr) 40px; gap: 10px; align-items: end; margin-bottom: 10px; }
+.trip-row { display: grid; grid-template-columns: minmax(205px, 1.5fr) 150px 72px minmax(225px, 1.8fr) 36px; gap: 10px; align-items: end; margin-bottom: 10px; }
 @media (max-width: 800px) { .trip-row { grid-template-columns: 1fr 1fr; } }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }

@@ -409,11 +409,16 @@ const CORRIDOR_OPTIONS = [
   ["M2-LHR", "M-2 Lahore–Kot Momin"], ["M2-ISB", "M-2 Kot Momin–Islamabad"], ["M3", "M-3 Lahore–Faisalabad"],
   ["M4", "M-4 Faisalabad–Multan"], ["M5", "M-5 Multan–Sukkur"], ["M11", "M-11 Lahore–Sialkot"],
 ];
-let trips = JSON.parse(localStorage.getItem("smog.trips") || "null") || [
-  { corridor: "M2-LHR", night: "tonight", trucks: 12, label: "Lahore → Islamabad FMCG" },
-  { corridor: "M3", night: "tonight", trucks: 6, label: "Textiles to Faisalabad" },
-  { corridor: "M5", night: "tonight", trucks: 4, label: "Multan → Sukkur" },
+// Example departures. The customer names are made up (not real companies), one per motorway section.
+const EXAMPLE_TRIPS = [
+  { corridor: "M2-LHR", night: "tonight", trucks: 12, label: "Noor Dairy Co. · milk" },
+  { corridor: "M3", night: "tonight", trucks: 6, label: "Lyallpur Cotton Exports · yarn" },
+  { corridor: "M11", night: "tonight", trucks: 4, label: "Sialkot Sports Works · footballs" },
+  { corridor: "M4", night: "tomorrow", trucks: 5, label: "Five Rivers Kinnow · citrus" },
+  { corridor: "M5", night: "tonight", trucks: 8, label: "Indus Cement Traders · cement" },
 ];
+const exampleTrips = () => EXAMPLE_TRIPS.map((t) => ({ ...t }));
+let trips = JSON.parse(localStorage.getItem("smog.trips") || "null") || exampleTrips();
 
 function tripRow(t, i, refresh) {
   const save = () => localStorage.setItem("smog.trips", JSON.stringify(trips));
@@ -511,6 +516,8 @@ async function viewPlanner() {
         tripsBox,
         h("div", { class: "actions", style: { marginTop: "6px" } },
           h("button", { class: "btn", onclick: () => { trips.push({ corridor: "M11", night: "tonight", trucks: 1, label: "" }); localStorage.setItem("smog.trips", JSON.stringify(trips)); refresh(); } }, "+ Add trip"),
+          h("button", { class: "btn ghost", title: "Replace the list with the example departures",
+            onclick: () => { trips = exampleTrips(); localStorage.setItem("smog.trips", JSON.stringify(trips)); refresh(); } }, "Load examples"),
           h("span", { style: { flex: 1 } }), previewBtn, saveBtn)),
       h("div", { class: "card" }, h("h2", {}, "Saved plans", h("span", { class: "sub" }, "kept in this browser")), savedBox)),
     h("div", { style: { marginTop: "16px" } }, resultBox));
