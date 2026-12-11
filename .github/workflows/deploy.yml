@@ -1,0 +1,29 @@
+name: Deploy to EC2
+on:
+  push:
+    branches: [main]            # must match the branch you put in the role (B2)
+  workflow_dispatch:            # adds a manual "Run workflow" button
+permissions:
+  id-token: write
+  contents: read
+concurrency: deploy-ec2
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - name: Run deploy.sh on the VM
+        env:
+          IID: ${{ secrets.EC2_INSTANCE_ID }}
+        run: |
+          ID=$(aws ssm send-command --instance-ids "$IID" --document-name AWS-RunShellScript \
+                --parameters 'commands=["sudo -u ubuntu -H /home/ubuntu/deploy.sh"]' \
+                --query Command.CommandId --output text)
+          aws ssm wait command-executed --command-id "$ID" --instance-id "$IID" || true
+          aws ssm get-command-invocation --command-id "$ID" --instance-id "$IID" \
+                --query '[Status,StandardOutputContent,StandardErrorContent]' --output text
+          STATUS=$(aws ssm get-command-invocation --command-id "$ID" --instance-id "$IID" --query Status --output text)
+          [ "$STATUS" = "Success" ]

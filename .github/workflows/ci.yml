@@ -64,7 +64,14 @@ jobs:
       - name: Vulnerable packages (pip-audit)
         # PYSEC-2026-2447 (diskcache, used inside DVC): needs an attacker who can already write to the local
         # DVC cache folder; no fixed version exists yet. Accepted risk, reviewed Dec 2026. Remove when fixed.
-        run: pip-audit -r requirements-lock.txt --no-deps --disable-pip --ignore-vuln PYSEC-2026-2447
+        # PYSEC-2026-4403/4404/4405/4406 (orjson, used inside Prefect and DVC, never by our code): no fixed
+        # version of orjson exists yet (published Dec 2026). Prefect's server stays private, never public.
+        # Accepted risk, reviewed 11 Dec 2026. Remove when orjson releases a fix.
+        run: >-
+          pip-audit -r requirements-lock.txt --no-deps --disable-pip
+          --ignore-vuln PYSEC-2026-2447
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
       - name: Risky code patterns (bandit, medium and high only)
         run: bandit -q -r ml backend pipelines -ll -ii
 
