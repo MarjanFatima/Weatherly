@@ -1,4 +1,4 @@
-# Prometheus: scrapes the RastaClear API's /metrics every 30 s and evaluates the alert rules.
+# Prometheus: scrapes the Clear Rasta API's /metrics every 30 s and evaluates the alert rules.
 # Locally the API runs on your laptop (uvicorn on port 8010), reached from Docker as host.docker.internal.
 # On the server, change the target to the API's container name (e.g. api:8010).
 global:

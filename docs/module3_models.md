@@ -98,9 +98,9 @@ The API loads whichever version holds the `champion` alias. Moving the alias pro
 | Always send | PKR 6.4m | – |
 | Weather app rule (forecast visibility under 1 km) | PKR 4.2m | 34% |
 | Same as last night | PKR 4.2m | 33% |
-| **RastaClear** | **PKR 3.4m** | **46%** (64% of what a perfect forecast saves) |
+| **Clear Rasta** | **PKR 3.4m** | **46%** (64% of what a perfect forecast saves) |
 
-RastaClear saves money for every stuck/hold cost ratio from 2× to 8×, so the conclusion doesn't hinge on our PKR guesses. All figures are in `params.yaml` under `business`. Change one and `dvc repro` re-runs only the evaluation.
+Clear Rasta saves money for every stuck/hold cost ratio from 2× to 8×, so the conclusion doesn't hinge on our PKR guesses. All figures are in `params.yaml` under `business`. Change one and `dvc repro` re-runs only the evaluation.
 
 **2. May it be deployed?** It checks the acceptance criteria in `params.yaml`:
 - beats persistence on CSI

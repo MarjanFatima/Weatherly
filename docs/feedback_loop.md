@@ -1,6 +1,6 @@
 # The MLOps feedback loop
 
-Every day, RastaClear checks its own forecasts against what really happened and decides whether its model still deserves to be the champion. Prefect runs it on a schedule. Every step can also be run by hand.
+Every day, Clear Rasta checks its own forecasts against what really happened and decides whether its model still deserves to be the champion. Prefect runs it on a schedule. Every step can also be run by hand.
 
 ```
 15:05  FORECAST   build today's inputs → champion forecasts each airport → advice per motorway → logged

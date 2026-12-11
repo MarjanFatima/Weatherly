@@ -1,4 +1,4 @@
-"""RastaClear API (Module 5).
+"""Clear Rasta API (Module 5).
 
   uvicorn backend.main:app --reload --port 8010     # then open http://127.0.0.1:8010 (redirects to /docs)
 
@@ -42,7 +42,7 @@ try:
 except ValueError:                               # already registered (e.g. module reloaded in tests)
     pass
 
-app = FastAPI(title="RastaClear API", version="1.0",
+app = FastAPI(title="Clear Rasta API", version="1.0",
               description="Dense-fog risk and send / hold-or-reroute advice for Punjab motorways.")
 # Let a web UI on another port (e.g. the dispatcher console on :8080) call this API from the browser.
 # Set CORS_ORIGINS to a comma-separated list to restrict it.

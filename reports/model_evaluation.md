@@ -1,10 +1,10 @@
-# RastaClear model evaluation
+# Clear Rasta model evaluation
 
 Data `data-v1` · code `7af0773` · test season Nov 2025 – Feb 2026 (never used for training or tuning).
 
 **Verdict: ✅ meets all acceptance criteria, ready to deploy.**
 
-Following RastaClear's 3pm advice for tonight would have cut the cost of fog across the five airports from **PKR 6.4m to PKR 3.4m (46% less)** over the test winter, compared with always sending trucks. That's 64% of what a perfect forecast could save.
+Following Clear Rasta's 3pm advice for tonight would have cut the cost of fog across the five airports from **PKR 6.4m to PKR 3.4m (46% less)** over the test winter, compared with always sending trucks. That's 64% of what a perfect forecast could save.
 
 ## 1. The cost model
 
@@ -31,12 +31,12 @@ Each airport-night stands for one truck on that motorway that night. Prices are 
 | Weather app rule (hold if forecast visibility under 1 km) | 109 | 41 | 39 | PKR 4.2m | 34% |
 | Same as last night (hold after a fog night) | 106 | 40 | 41 | PKR 4.2m | 33% |
 | Fog-season averages (climatology) | 185 | 112 | 34 | PKR 5.2m | 19% |
-| **RastaClear (E4_logistic), advice by cost** | 157 | 63 | 13 | **PKR 3.4m** | 46% |
+| **Clear Rasta (E4_logistic), advice by cost** | 157 | 63 | 13 | **PKR 3.4m** | 46% |
 | Perfect forecast | 107 | 0 | 0 | PKR 1.8m | 71% |
 
-By airport (RastaClear advice):
+By airport (Clear Rasta advice):
 
-| Airport | Motorways | Fog nights | Cost if always sent | Cost with RastaClear | Saved | CSI |
+| Airport | Motorways | Fog nights | Cost if always sent | Cost with Clear Rasta | Saved | CSI |
 |---|---|---|---|---|---|---|
 | OPFA | M-3, M-4 | 20 | PKR 1.2m | PKR 671,500 | 44% | 0.53 |
 | OPIS | M-2 | 5 | PKR 297,500 | PKR 195,500 | 34% | 0.50 |
@@ -54,12 +54,12 @@ By airport (RastaClear advice):
 | Weather app rule (hold if forecast visibility under 1 km) | 109 | 41 | 39 | PKR 4.2m | 34% |
 | Same as last night (hold after a fog night) | 106 | 51 | 52 | PKR 4.9m | 23% |
 | Fog-season averages (climatology) | 185 | 112 | 34 | PKR 5.2m | 19% |
-| **RastaClear (E4_logistic), advice by cost** | 150 | 60 | 17 | **PKR 3.6m** | 44% |
+| **Clear Rasta (E4_logistic), advice by cost** | 150 | 60 | 17 | **PKR 3.6m** | 44% |
 | Perfect forecast | 107 | 0 | 0 | PKR 1.8m | 71% |
 
-By airport (RastaClear advice):
+By airport (Clear Rasta advice):
 
-| Airport | Motorways | Fog nights | Cost if always sent | Cost with RastaClear | Saved | CSI |
+| Airport | Motorways | Fog nights | Cost if always sent | Cost with Clear Rasta | Saved | CSI |
 |---|---|---|---|---|---|---|
 | OPFA | M-3, M-4 | 20 | PKR 1.2m | PKR 654,500 | 45% | 0.53 |
 | OPIS | M-2 | 5 | PKR 297,500 | PKR 306,000 | -3% | 0.12 |
@@ -71,14 +71,14 @@ By airport (RastaClear advice):
 
 Holding stays at PKR 17,000; the cost of getting stuck varies. Tonight's forecast:
 
-| Stuck costs … × holding | Stuck cost | Hold when fog chance above | RastaClear saves | "Same as last night" saves |
+| Stuck costs … × holding | Stuck cost | Hold when fog chance above | Clear Rasta saves | "Same as last night" saves |
 |---|---|---|---|---|
 | 2× | PKR 34,000 | 50% | 20% | 12% |
 | 3× | PKR 51,000 | 33% | 40% | 29% |
 | 5× | PKR 85,000 | 20% | 59% | 42% |
 | 8× | PKR 136,000 | 12% | 71% | 49% |
 
-RastaClear saves money at every ratio and beats the simple rule each time.
+Clear Rasta saves money at every ratio and beats the simple rule each time.
 
 ## 4. Forecast quality, with 95% ranges
 
