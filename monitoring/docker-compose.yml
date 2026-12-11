@@ -1,8 +1,9 @@
-# Local monitoring stack: Prometheus (http://127.0.0.1:9090) and Grafana (http://127.0.0.1:3000, admin / smogready).
+# Monitoring stack: Prometheus (http://127.0.0.1:9090) and Grafana (http://127.0.0.1:3000, admin / smogready by default).
 #   1. start the API on your laptop:    uvicorn backend.main:app --port 8010
 #   2. start monitoring:                docker compose -f monitoring/docker-compose.yml up -d
 #   3. stop it:                         docker compose -f monitoring/docker-compose.yml down
-# On the server, these two services move into the main docker-compose next to the API.
+# Ports are bound to 127.0.0.1 only. On the server, Grafana is published by nginx at /grafana/:
+# set GRAFANA_ROOT_URL and GRAFANA_SUB_PATH=true in monitoring/.env there (not committed).
 services:
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -11,7 +12,7 @@ services:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus-data:/prometheus
-    ports: ["9090:9090"]
+    ports: ["127.0.0.1:9090:9090"]
     extra_hosts: ["host.docker.internal:host-gateway"]
     restart: unless-stopped
   grafana:
@@ -22,11 +23,13 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/smogready.json
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:3000/}
+      GF_SERVER_SERVE_FROM_SUB_PATH: ${GRAFANA_SUB_PATH:-false}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
-    ports: ["3000:3000"]
+    ports: ["127.0.0.1:3000:3000"]
     depends_on: [prometheus]
     restart: unless-stopped
 volumes:
