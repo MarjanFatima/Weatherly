@@ -152,5 +152,6 @@ Day-by-day tasks are in section 6 of the [plan](docs/implementation_plan.md).
 - Iowa Environmental Mesonet (airport METAR reports)
 - Open-Meteo (weather forecasts)
 - CAMS via Open-Meteo (PM2.5)
+- <!-- deploy test 2026-12-11 -->
 
 All are free and need no key. Credit them in reports and on the dashboard.
