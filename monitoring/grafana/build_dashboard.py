@@ -69,7 +69,7 @@ y += 8
 row("Business value (last 30 days)")
 panel("stat", "PKR saved vs always sending", [('smogready_scorecard_pkr{kind="saved"}', "")], 8, 5, 0,
       unit="currencyPKR", thresholds=[(None, "red"), (0, "green")], defaults={"decimals": 0})
-panel("bargauge", "Cost of fog: Clear Rasta vs always sending", [('smogready_scorecard_pkr{kind="cost_smogready"}', "With Clear Rasta"),
+panel("bargauge", "Cost of fog: RastaClear vs always sending", [('smogready_scorecard_pkr{kind="cost_smogready"}', "With RastaClear"),
                                                                ('smogready_scorecard_pkr{kind="cost_always_send"}', "Always send")],
       8, 5, 8, unit="currencyPKR", opts={"orientation": "horizontal"}, defaults={"decimals": 0})
 panel("stat", "Motorway-nights", [("smogready_scorecard_count", "{{kind}}")], 8, 5, 16, unit="short",
@@ -90,7 +90,7 @@ panel("stat", "Retraining decisions", [("smogready_model_decisions_total", "{{ac
       opts={"colorMode": "none"})
 y += 7
 
-dash = {"uid": "smogready", "title": "Clear Rasta", "tags": ["smogready"], "timezone": "Asia/Karachi",
+dash = {"uid": "smogready", "title": "RastaClear", "tags": ["smogready"], "timezone": "Asia/Karachi",
         "schemaVersion": 41, "version": 1, "refresh": "30s", "time": {"from": "now-24h", "to": "now"},
         "panels": panels, "templating": {"list": []}, "annotations": {"list": []}, "editable": True}
 out = Path(__file__).parent / "dashboards" / "smogready.json"

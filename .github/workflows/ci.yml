@@ -1,4 +1,4 @@
-# CI for Clear Rasta: every pull request and every push to main.
+# CI for RastaClear: every pull request and every push to main.
 #   lint        quick check for broken code (syntax errors, undefined names, unused imports)
 #   tests       all tests, on the exact package versions in requirements-lock.txt
 #   security    leaked secrets (gitleaks), vulnerable packages (pip-audit), risky code (bandit)

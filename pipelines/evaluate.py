@@ -97,10 +97,10 @@ def evaluate_horizon(h: int, cfg: dict, costs: CostModel, models_dir: Path) -> d
         "Weather app rule (hold if forecast visibility under 1 km)": test["fc_vis_min_m"].to_numpy() < 1000,
         "Same as last night (hold after a fog night)": test["last_night_fog"].fillna(0).to_numpy() == 1,
         "Fog-season averages (climatology)": costs.advise(p["E2_climatology"])["advice"].eq(HOLD).to_numpy(),
-        f"Clear Rasta ({model.name}), advice by cost": costs.advise(p["model"])["advice"].eq(HOLD).to_numpy(),
+        f"RastaClear ({model.name}), advice by cost": costs.advise(p["model"])["advice"].eq(HOLD).to_numpy(),
     }
     table = compare(costs, y, strategies)
-    ours = f"Clear Rasta ({model.name}), advice by cost"
+    ours = f"RastaClear ({model.name}), advice by cost"
 
     by_airport = []
     corridors = load_stations(active_only=False).set_index("station")["corridors"].to_dict()
@@ -172,14 +172,14 @@ def pkr(x) -> str:
 
 def write_report(results: dict, checks: list, costs: CostModel, lineage: dict, out: Path) -> None:
     ok = all(c["passed"] for c in checks)
-    L = ["# Clear Rasta model evaluation", "",
+    L = ["# RastaClear model evaluation", "",
          f"Data `{lineage.get('data_version', '?')}` · code `{lineage.get('git_commit', '?')}` · "
          f"test season Nov 2025 – Feb 2026 (never used for training or tuning).", "",
          f"**Verdict: {'✅ meets all acceptance criteria, ready to deploy' if ok else '❌ does not meet all acceptance criteria'}.**", ""]
     h1 = results["h1"]
     s1 = next(s for s in h1["strategies"] if s["strategy"] == h1["ours"])
     always = next(s for s in h1["strategies"] if s["strategy"].startswith("Always send"))
-    L += [f"Following Clear Rasta's 3pm advice for tonight would have cut the cost of fog across the five airports from "
+    L += [f"Following RastaClear's 3pm advice for tonight would have cut the cost of fog across the five airports from "
           f"**{pkr(always['cost_pkr'])} to {pkr(s1['cost_pkr'])} ({s1['saved_vs_always_send']:.0%} less)** over the test winter, "
           f"compared with always sending trucks. That's {s1['share_of_possible_savings']:.0%} of what a perfect forecast could save.", "",
           "## 1. The cost model", "",
@@ -203,8 +203,8 @@ def write_report(results: dict, checks: list, costs: CostModel, lineage: dict, o
             bold = "**" if s["strategy"] == r["ours"] else ""
             L.append(f"| {bold}{s['strategy']}{bold} | {int(s['holds'])} | {int(s['unnecessary_holds'])} | {int(s['times_stuck'])} | "
                      f"{bold}{pkr(s['cost_pkr'])}{bold} | {s['saved_vs_always_send']:.0%} |")
-        L += ["", "By airport (Clear Rasta advice):", "",
-              "| Airport | Motorways | Fog nights | Cost if always sent | Cost with Clear Rasta | Saved | CSI |", "|---|---|---|---|---|---|---|"]
+        L += ["", "By airport (RastaClear advice):", "",
+              "| Airport | Motorways | Fog nights | Cost if always sent | Cost with RastaClear | Saved | CSI |", "|---|---|---|---|---|---|---|"]
         for a in r["by_airport"]:
             L.append(f"| {a['station']} | {a['corridors']} | {a['fog_nights']} | {pkr(a['cost_always_send_pkr'])} | "
                      f"{pkr(a['cost_smogready_pkr'])} | {a['saved']:.0%} | {a['csi']:.2f} |")
@@ -212,12 +212,12 @@ def write_report(results: dict, checks: list, costs: CostModel, lineage: dict, o
 
     L += ["## 3. Does the conclusion depend on our cost guesses?", "",
           f"Holding stays at PKR {costs.hold_pkr:,.0f}; the cost of getting stuck varies. Tonight's forecast:", "",
-          "| Stuck costs … × holding | Stuck cost | Hold when fog chance above | Clear Rasta saves | \"Same as last night\" saves |",
+          "| Stuck costs … × holding | Stuck cost | Hold when fog chance above | RastaClear saves | \"Same as last night\" saves |",
           "|---|---|---|---|---|"]
     for s in results["h1"]["sensitivity"]:
         L.append(f"| {s['ratio']}× | {pkr(s['stuck_pkr'])} | {s['break_even']:.0%} | {s['saved_smogready']:.0%} | "
                  f"{s['saved_same_as_last_night']:.0%} |")
-    L += ["", "Clear Rasta saves money at every ratio and beats the simple rule each time.", "",
+    L += ["", "RastaClear saves money at every ratio and beats the simple rule each time.", "",
           "## 4. Forecast quality, with 95% ranges", "",
           "Ranges come from resampling the test winter's nights 1,000 times; overlapping ranges mean the difference may be luck.", "",
           "| Horizon | Model | Brier (lower is better) | Skill vs climatology | CSI | Hit rate | False alarms |", "|---|---|---|---|---|---|---|"]

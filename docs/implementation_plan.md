@@ -1,10 +1,10 @@
-# Clear Rasta — Technical Architecture & 10-Day Implementation Plan
+# RastaClear — Technical Architecture & 10-Day Implementation Plan
 
 *Version of 27 Nov 2026. The live, editable copy is the team's Claude doc.*
 
 ## Final recommended scope
 
-Clear Rasta forecasts the chance that dense fog (visibility under 200 m) closes each Punjab motorway section tonight and tomorrow night, and tells logistics dispatchers whether to send, hold or reroute trucks. Team: 5 members. Duration: 10 days. Deployment: AWS cloud.
+RastaClear forecasts the chance that dense fog (visibility under 200 m) closes each Punjab motorway section tonight and tomorrow night, and tells logistics dispatchers whether to send, hold or reroute trucks. Team: 5 members. Duration: 10 days. Deployment: AWS cloud.
 
 Closures happen every winter. This month dense fog has again closed sections of the M-2 (Lahore to Kot Momin), M-3, M-4 and M-11, and in January 2026 the M-11 was shut to heavy vehicles. Since June 2026, heavy vehicles may enter Lahore only between 11pm and 6:30am, which pushes trucks onto the motorways at exactly the hours fog forms. Fog advisories and live motorway police updates exist, but they are province-wide or arrive once a road is already closed; none gives a dispatcher a route-specific probability at 3pm.
 
@@ -24,7 +24,7 @@ The architecture has four principal capabilities:
 
 ## 1. Finalized technical architecture
 
-Clear Rasta has five layers: public weather data feeds a validated pipeline, the ML layer turns it into fog probabilities and corridor risk, the application serves dispatchers, and the MLOps layer scores, versions and retrains the models.
+RastaClear has five layers: public weather data feeds a validated pipeline, the ML layer turns it into fog probabilities and corridor risk, the application serves dispatchers, and the MLOps layer scores, versions and retrains the models.
 
 ```text
  DATA SOURCES     Airport reports (METAR) · Open-Meteo weather + CAMS forecasts · NASA FIRMS (optional)
@@ -493,9 +493,9 @@ If the team falls behind, protect the forecasting pipeline and the MLOps loop fi
 
 ### Recommended project positioning
 
-**Clear Rasta — Motorway fog-closure risk for Punjab's logistics fleets**
+**RastaClear — Motorway fog-closure risk for Punjab's logistics fleets**
 
-Clear Rasta uses local machine learning on airport weather reports and weather forecasts to estimate, by 3pm, the chance that dense fog closes each Punjab motorway section tonight and tomorrow night, and advises dispatchers whether to send, hold or reroute. Its MLOps infrastructure scores every forecast against the next morning's visibility reports, detects drift as the season moves from smog to deep fog, retrains, revalidates through a promotion gate, and redeploys or rejects new versions.
+RastaClear uses local machine learning on airport weather reports and weather forecasts to estimate, by 3pm, the chance that dense fog closes each Punjab motorway section tonight and tomorrow night, and advises dispatchers whether to send, hold or reroute. Its MLOps infrastructure scores every forecast against the next morning's visibility reports, detects drift as the season moves from smog to deep fog, retrains, revalidates through a promotion gate, and redeploys or rejects new versions.
 
 | | |
 | --- | --- |
