@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rasta Clear · Dispatcher Console</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M7 13h18M5 18h22M9 23h14' stroke='white' stroke-width='2.6' stroke-linecap='round'/></svg>">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -21,6 +21,11 @@
 
     <nav class="tabs" id="tabs">
       <a href="#plan" data-tab="plan">Plan trucks</a>
+      <a href="#board" data-tab="board">Fog board</a>
+      <a href="#alerts" data-tab="alerts">3pm alerts</a>
+      <a href="#scorecard" data-tab="scorecard">Scorecard</a>
+      <a href="#airports" data-tab="airports">Airports</a>
+      <a href="#system" data-tab="system">System</a>
     </nav>
 
     <div class="controls">
@@ -41,19 +46,12 @@
   <footer class="footer">
     Forecasts from the Rasta Clear model (Weatherly). Data: Iowa Environmental Mesonet (airport METAR),
     Open-Meteo weather forecasts, CAMS via Open-Meteo (PM2.5). Alerts are simulated: nothing is sent.
-    <div class="team-links">Team views:
-      <a href="#board" data-tab="board">Fog board</a> ·
-      <a href="#alerts" data-tab="alerts">3pm alerts</a> ·
-      <a href="#scorecard" data-tab="scorecard">Scorecard</a> ·
-      <a href="#airports" data-tab="airports">Airports</a> ·
-      <a href="#system" data-tab="system">System</a>
-    </div>
   </footer>
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="config.js?v=7"></script>
-  <script src="punjab.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="config.js?v=8"></script>
+  <script src="punjab.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

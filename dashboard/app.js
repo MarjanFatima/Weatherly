@@ -766,14 +766,14 @@ async function refreshStatus() {
   }
 }
 
-// "plan" is the customer's page. The other views are team pages, linked from the footer.
+// "plan" is the customer's page and the default; the other tabs are team pages.
 const VIEWS = { plan: viewPlan, board: viewBoard, alerts: viewAlerts, scorecard: viewScorecard, airports: viewAirports, system: viewSystem };
 function route() {
   let tab = (location.hash || "#plan").slice(1);
   if (tab === "planner") tab = "plan";                       // old link
   if (!VIEWS[tab]) tab = "plan";
   const fn = VIEWS[tab];
-  document.querySelectorAll("#tabs a, .team-links a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
+  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
   if (tab !== "board" && tab !== "airports") banner(null);
   fn();
 }
